@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One cut · Motion-DESIGNER</title>
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* ACCENT = "the pick": the one frame the director chose. Nothing else is ever accent-coloured. */
+:root { --ground: #0E0F12; --ink: #F2F0EA; --ink-soft: #9A978F; --accent: #FF4A1C; --font: "Inter", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: var(--ink); font-family: var(--font); font-weight: 500; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.plane { position: absolute; left: -400px; top: -300px; width: 2720px; height: 1680px; }
+.nm { position: absolute; white-space: pre; color: var(--ink); letter-spacing: -0.01em; }
+.th { position: absolute; overflow: hidden; border-radius: 6px; background: #1a1b1f; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.th img, .cell img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#cimgs img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#scrim { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: linear-gradient(to bottom, rgba(14,15,18,0) 0px, rgba(14,15,18,0) 760px, rgba(14,15,18,.96) 850px); pointer-events: none; }
+.cell { position: absolute; overflow: hidden; border-radius: 4px; background: #1a1b1f; }
+.copy { position: absolute; left: 0; top: 862px; width: 1920px; text-align: center; font-size: 60px; line-height: 80px; font-weight: 520; white-space: pre; letter-spacing: -0.015em; }
+#wallmask { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 79%); mask-image: linear-gradient(to bottom, #000 0%, #000 64%, transparent 79%); }
+#field { position: absolute; left: 400px; top: 866px; width: 1120px; height: 100px; border-radius: 50px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.2); }
+#chev { position: absolute; left: 40px; top: 18px; font-size: 46px; line-height: 60px; color: var(--ink-soft); }
+#ptext { position: absolute; left: 92px; top: 20px; font-size: 44px; line-height: 60px; font-weight: 450; color: var(--ink); white-space: pre; }
+#caret { position: absolute; left: 92px; top: 26px; width: 4px; height: 48px; background: var(--ink); }
+#hero { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
+#hero img { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+#ring { position: absolute; left: -26px; top: -26px; right: -26px; bottom: -26px; border: 16px solid var(--accent); border-radius: 10px; }
+#pickframe { position: absolute; left: -8px; top: -8px; right: -8px; bottom: -8px; border: 6px solid var(--accent); border-radius: 8px; }
+#mark15 { position: absolute; inset: 0; border: 7px solid var(--accent); border-radius: 4px; }
+#wm { position: absolute; left: 0; top: 664px; width: 1920px; text-align: center; font-size: 104px; line-height: 120px; font-weight: 600; letter-spacing: -0.03em; white-space: pre; }
+#tag { position: absolute; left: 0; top: 800px; width: 1920px; text-align: center; font-size: 40px; line-height: 52px; font-weight: 450; color: var(--ink-soft); white-space: pre; }
+</style>
+</head>
+<body>
+<div id="main">
+
+  <!-- ACT 1 · OVERWHELM (0-186): the wall of 59 skills and 13 looks, 3 depths, cut faster -->
+  <section id="s1" class="scene">
+    <div id="wallmask"><div id="cam1" class="cam">
+      <div id="far" class="plane" style="filter: blur(5px); opacity: .42"></div>
+      <div id="mid" class="plane" style="filter: blur(1.2px); opacity: .8"></div>
+      <div id="near" class="plane"></div>
+    </div></div>
+    <div id="field" data-ui="input"><div id="chev">›</div><div id="ptext">make a fast-paced hype launch for this repo</div></div>
+  </section>
+
+  <!-- ACT 2 · NARROW (186-360): names lift away, 13 looks, 3, then the race between candidates -->
+  <section id="s2" class="scene"><div id="cam2" class="cam"><div id="lattice"></div><div id="nrows"></div></div></section>
+  <section id="s3" class="scene"><div id="cam3" class="cam"><div id="three"></div></div></section>
+  <section id="s4" class="scene"><div id="cam4" class="cam" style="transform-origin: 960px 430px"><div id="cbox" style="position:absolute;left:320px;top:70px;width:1280px;height:720px"><div id="cimgs" style="position:absolute;inset:0"></div><div id="pickframe"></div></div></div></section>
+
+  <!-- BREATH + HERO (360-468): the last frame alone, then it takes the screen -->
+  <section id="s5" class="scene" style="background:#060607"><div id="hero"><div id="himgs"></div><div id="ring"></div></div>
+    <div id="field2" data-ui="input" style="position:absolute;left:400px;top:866px;width:1120px;height:100px;border-radius:50px;background:rgba(14,15,18,.86);border:1.5px solid rgba(255,255,255,.2)"><div style="position:absolute;left:40px;top:18px;font-size:46px;line-height:60px;color:var(--ink-soft)">›</div><div style="position:absolute;left:92px;top:20px;font-size:44px;line-height:60px;font-weight:450;color:var(--ink);white-space:pre">make a fast-paced hype launch for this repo</div></div></section>
+
+  <!-- JUDGED + MARK (468-600): its own contact sheet, its motion curve, then the cell becomes the lockup -->
+  <section id="s6" class="scene"><div id="s6wrap" class="cam">
+    <div id="sheetcam" class="cam"><div id="sheet"></div>
+      <svg id="curve" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible"><polyline id="cline" fill="none" stroke="#F2F0EA" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" points=""/></svg>
+    </div>
+    <div id="scrim"></div>
+    <div id="wm">Motion-DESIGNER</div>
+    <div id="tag">one prompt in. one directed film out.</div>
+  </div></section>
+
+  <div id="line1" class="copy">59 skills could make this.</div>
+  <div id="line2" class="copy">one gets the job.</div>
+  <div id="line3" class="copy">judged before you see it.</div>
+</div>
+
+<script src="./runtime/vendor/gsap.min.js"></script>
+<script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 20, width: 1920, height: 1080, clock: 'smooth' });
+const $ = s => document.querySelector(s);
+const mk = (tag, cls, parent, css) => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; parent.appendChild(e); return e; };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // deterministic, build-time only
+
+const SKILLS = 'anidoodle,blender-addon-development,blender-animation,blender-asset-qa,blender-character-rigging,blender-clothing,blender-core,blender-environment-kits,blender-export-pipelines,blender-facial-shapekeys,blender-game-optimization,blender-geometry-nodes,blender-hair-grooming,blender-hardsurface-modeling,blender-lighting-lookdev,blender-pbr-materials,blender-pipeline-automation,blender-rendering,blender-retopology-uv,blender-scene-setup,blender-sculpting,blender-simulation,blender-stylized-npr,blender-texture-baking,blender-texturing,blender-time-of-day,blender-video-editing,blender-weather-fx,blender-workflow-recipes,cinetic,figma,huashu-art-motion,hyperframes,hyperframes-cli,hyperframes-registry,media-use,motion-critic,motion-design,motionmaxxing,reanimate,remotion-best-practices,remotion-captions,remotion-create,remotion-docs,remotion-interactivity,remotion-license,remotion-maps,remotion-markup,remotion-multimedia,remotion-render,remotion-saas,remotion-studio,remotion-to-hyperframes,remotion-upgrade,reverse-any-video,slideshow,style-sampling,video-director,video-prompt-enhancer'.split(',');
+const LOOKS = ['01-flat-vector','02-line-art','03-isometric','04-3d-render','05-cel-boil','07-liquid','08-morph','09-bauhaus','10-synthwave','12-aurora-glass','18-hanazi','19-paperclip','20-pixel'];
+const CANDS = ['04-3d-render', '10-synthwave', '09-bauhaus'];
+const TIERS = [0, 60, 108, 150];
+// camera (x, y, scale) and far-plane x offset at the start and end of each act-1 shot (must match the kf lists below)
+const SHOTS = [[[70, 0, 1.0, -49], [-60, 0, 1.04, 42]], [[-150, -70, 1.32, 105], [-40, -50, 1.36, 28]],
+               [[90, 40, 1.12, -63], [40, 30, 1.22, -28]], [[0, 70, 0.92, 0], [10, -30, 0.95, -7]]];
+
+// a stack of stills stepped like a playing clip (seek-safe: one hard visibility track per still)
+function flip(parent, srcs, from, to, every, offset = 0) {
+  const imgs = srcs.map(s => { const i = mk('img', '', parent); i.src = s; return i; });
+  for (let f = from, k = offset; f < to; f += every, k++) M.show(imgs[k % imgs.length], f, Math.min(to, f + every));
+  return imgs;
+}
+const thumbSrc = (L) => [1, 2, 3, 4, 5, 6].map(k => `assets/thumb/${L}-${k}.jpg`);
+
+/* ============ ACT 1 · OVERWHELM (0-186) ============ */
+{
+  const planes = { far: $('#far'), mid: $('#mid'), near: $('#near') };
+  const spec = { far: { names: 22, size: [34, 64], thumbs: 5, tw: 380 }, mid: { names: 24, size: [26, 44], thumbs: 5, tw: 300 }, near: { names: 13, size: [30, 50], thumbs: 3, tw: 440 } };
+  let ni = 0, li = 0; const PLACED = [];   // screen boxes of placed names per shot pose: names never pile on each other (K4)
+  for (const [pn, sp] of Object.entries(spec)) {
+    for (let i = 0; i < sp.thumbs; i++) {
+      const w = sp.tw * (0.85 + 0.3 * rnd()), h = w * 9 / 16;
+      const x = 420 + rnd() * (1880 - w), y = 320 + rnd() * (900 - h);
+      const th = mk('div', 'th', planes[pn], `left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
+      const tier = pn === 'near' ? 0 : Math.floor(rnd() * 4);
+      flip(th, thumbSrc(LOOKS[li++ % LOOKS.length]), TIERS[tier], 186, 10, Math.floor(rnd() * 6));
+      if (tier) M.show(th, TIERS[tier]);
+    }
+    for (let i = 0; i < sp.names; i++) {
+      const s = sp.size[0] + rnd() * (sp.size[1] - sp.size[0]);
+      const txt = SKILLS[ni++ % SKILLS.length], w = txt.length * s * 0.56, h = s * 1.25;
+      const tier = Math.floor(rnd() * 4);
+      // keep every name inside the safe box (x 0.2-0.88 W, y 0.1-0.72 H) in every shot it is visible: no edge labels, clear copy zone
+      let pos = null;
+      for (let tries = 0; tries < 400 && !pos; tries++) {
+        const px = 300 + rnd() * 1900, py = 300 + rnd() * 920;
+        const boxes = SHOTS.flatMap((sh, k) => sh.map(([cx, cy, sc, ox]) => {
+          if (k < tier) return null;
+          const off = pn === 'far' ? ox : pn === 'mid' ? ox * 4 / 7 : 0;
+          const X = 960 + sc * (px - 400 + off - 960) + cx, Y = 540 + sc * (py - 300 - 540) + cy;
+          return [X, Y, X + w * sc, Y + h * sc]; }));
+        const safe = boxes.every(b => !b || (b[0] >= 384 && b[2] <= 1690 && b[1] >= 108 && b[3] <= 778));
+        const clear = pn === 'far' || PLACED.every(o => o.every((b, j) => !b || !boxes[j] || b[2] + 8 < boxes[j][0] || boxes[j][2] + 8 < b[0] || b[3] + 4 < boxes[j][1] || boxes[j][3] + 4 < b[1]));
+        if (safe && clear) { pos = [px, py]; if (pn !== 'far') PLACED.push(boxes); }
+      }
+      if (!pos) continue;
+      const n = mk('div', 'nm', planes[pn], `left:${pos[0]}px;top:${pos[1]}px;font-size:${s}px;opacity:${(0.5 + 0.45 * rnd()).toFixed(2)}`);
+      n.textContent = txt;
+      if (tier) M.show(n, TIERS[tier]);
+    }
+  }
+  // camera: one shot per cut, each cut on the beat grid (12 f/beat) and tighter, cut mid-move
+  M.kf('#cam1', 'x', [[0, 70], [59, -60, 'glide'], [60, -150], [107, -40, 'glide'], [108, 90], [149, 40, 'glide'], [150, 0], [185, 10, 'glide']]);
+  M.kf('#cam1', 'y', [[0, 0], [59, 0], [60, -70], [107, -50, 'glide'], [108, 40], [149, 30, 'glide'], [150, 70], [185, -30, 'glide']]);
+  M.kf('#cam1', 'scale', [[0, 1.0], [59, 1.04, 'glide'], [60, 1.32], [107, 1.36, 'glide'], [108, 1.12], [149, 1.22, 'glide'], [150, 0.92], [185, 0.95, 'glide']]);
+  // parallax: far plane nets 0.3x, mid 0.6x of the camera travel
+  M.kf('#far', 'x', [[0, -49], [59, 42, 'glide'], [60, 105], [107, 28, 'glide'], [108, -63], [149, -28, 'glide'], [150, 0], [185, -7, 'glide']]);
+  M.kf('#mid', 'x', [[0, -28], [59, 24, 'glide'], [60, 60], [107, 16, 'glide'], [108, -36], [149, -16, 'glide'], [150, 0], [185, -4, 'glide']]);
+  [60, 108, 150].forEach((f, i) => M.mark(f, 'cut', 'wall shot ' + (i + 2)));
+  M.type('#ptext', { at: 4, style: 'prompt', seed: 3 });
+}
+
+/* ============ ACT 2 · NARROW (186-360) ============ */
+// 186: names lift away row by row over the 13-look lattice
+const cellPos = [];
+{
+  const lat = $('#lattice'), cw = 300, ch = 169, gx = 24;
+  LOOKS.forEach((L, i) => {
+    const row = Math.floor(i / 5), col = i % 5, nInRow = row < 2 ? 5 : 3;
+    const left = (1920 - (nInRow * cw + (nInRow - 1) * gx)) / 2 + col * (cw + gx), top = 96 + row * (ch + gx);
+    cellPos.push([left, top]);
+    const c = mk('div', 'th', lat, `left:${left}px;top:${top}px;width:${cw}px;height:${ch}px`); c.id = 'L' + i;
+    flip(c, thumbSrc(L), 186, 270, 10, i);
+  });
+  const rows = $('#nrows');
+  for (let r = 0; r < 12; r++) {
+    const el = mk('div', 'nm', rows, `left:0;width:1920px;text-align:center;top:${64 + r * 56}px;font-size:30px;opacity:.85`);
+    el.textContent = SKILLS.slice(r * 5, r * 5 + 5).join('    ');
+    el.id = 'nr' + r;
+  }
+  M.cut(186, { hide: ['#s1'], show: ['#s2'] });
+  // each row dips 14 px (wind-up), then lifts off decelerating; hidden once out of frame
+  M.cascade([...Array(12).keys()].map(r => '#nr' + (11 - r)), { at: 189, gaps: 2, fn: (el, f) => { M.kf(el, 'y', [[f, 0], [f + 3, 14, 'softInOut'], [f + 15, -820, 'softLand']]); M.hide(el, f + 16); } });
+  // 216: match-cut on the lattice; 10 looks leave one by one, 3 stay
+  M.mark(216, 'cut', 'lattice: removal');
+  const keep = new Set(CANDS.map(c => LOOKS.indexOf(c)));
+  const leave = LOOKS.map((_, i) => i).filter(i => !keep.has(i));
+  // each look swells 5 % (wind-up), then folds into itself and is gone
+  M.cascade(leave.map(i => '#L' + i), { at: 217, gaps: [2, 3], fn: (el, f) => { M.kf(el, 'scale', [[f, 1], [f + 2, 1.05, 'softInOut'], [f + 10, 0.5, 'softLand']]); M.kf(el, 'opacity', [[f + 2, 1], [f + 10, 0, 'softLand']]); M.hide(el, f + 11); } });
+  M.cut(246, { hide: ['#s2'], show: ['#s3'] });
+}
+{ // 246: three left, magnified
+  const three = $('#three');
+  CANDS.forEach((L, i) => {
+    const c = mk('div', 'th', three, `left:${80 + i * 600}px;top:190px;width:560px;height:315px`); c.id = 'T' + i;
+    flip(c, [1, 2, 3, 4, 5, 6, 7, 8].map(k => `assets/cand/${L}-${k}.jpg`), 246, 270, 6, i * 2);
+  });
+  M.kf('#cam3', 'scale', [[246, 1.0], [269, 1.06, 'glide']]);
+  M.cut(270, { hide: ['#s3'], show: ['#s4'] });
+}
+{ // 270-360: the race, each shot shorter, the pick lands at 354
+  const shots = [[270, 0], [288, 1], [306, 2], [318, 0], [330, 1], [342, 2], [348, 0], [354, 2]];
+  const box = $('#cimgs');
+  const sc = [];
+  shots.forEach(([f, ci], k) => {
+    const to = k + 1 < shots.length ? shots[k + 1][0] : 360;
+    const L = CANDS[ci];
+    const trail = to <= 330 ? 4 : 0;          // outgoing card trails 4 f after the cut on the slow swaps only; the fast half stays hard
+    const g = mk('div', '', box, 'position:absolute;inset:0;overflow:hidden;border-radius:6px'); M.show(g, f, to + trail);
+    flip(g, [1, 2, 3, 4, 5, 6, 7, 8].map(n => `assets/cand/${L}-${n}.jpg`), f, to + trail, 4, k);
+    if (trail) { const dir = k % 2 ? 1 : -1;
+      M.kf(g, 'x', [[to, 0], [to + 4, dir * 160, 'softLand']]); M.kf(g, 'scale', [[to, 1], [to + 4, 0.94, 'softLand']]); M.kf(g, 'opacity', [[to, 1], [to + 4, 0.3, 'softLand']]); }
+    if (k) M.mark(f, 'cut', 'candidate ' + L);
+    sc.push([f, 1.0], [to - 1, 1.05, 'glide']);
+  });
+  M.kf('#cam4', 'scale', sc);
+  M.show('#pickframe', 354, 360);
+}
+
+/* ============ BREATH (360-384) + HERO (384-468) ============ */
+{
+  M.cut(360, { hide: ['#s4'], show: ['#s5'] });
+  const H = $('#himgs');
+  const imgs = [];
+  for (let k = 1; k <= 84; k++) { const i = mk('img', '', H); i.src = `assets/hero/h${String(k).padStart(3, '0')}.jpg`; imgs.push(i); }
+  M.show(imgs[0], 0, 385);                                   // breath: the first frame of the film, still
+  for (let k = 1; k < 84; k++) M.show(imgs[k], 384 + k, 384 + k + 1 >= 468 ? 469 : 384 + k + 1);
+  // one continuous move: drift, wind-up (counter-shrink), then the flight to full bleed, then a push that never stops
+  M.kf('#hero', 'scale', [[360, 0.22], [376, 0.232, 'glide'], [384, 0.17, 'softInOut'], [385, 0.40], [386, 0.70], [388, 0.95], [391, 1.10], [398, 1.06, 'softInOut'], [464, 1.14, 'glide'], [467, 1.095, 'softInOut']]);
+  M.kf('#hero', 'rotation', [[360, -2.0], [384, -3.4, 'softInOut'], [391, 0.4, 'snapSettle'], [398, 0, 'softInOut'], [467, 0.6, 'glide']]);
+  M.kf('#hero', 'y', [[360, -24], [384, -18, 'glide'], [391, 0, 'snapSettle'], [467, -10, 'glide']]);
+  M.kf('#ring', 'opacity', [[384, 1], [389, 0, 'accelExit']]);
+  M.hide('#ring', 390);
+  M.mark(384, 'drop', 'hero: the pick takes the screen');
+  // bookend: the prompt from frame 0 returns under the film it made (same field, same place)
+  M.show('#field2', 396, 468); M.kf('#field2', 'y', [[396, 40], [398, 46, 'softInOut'], [406, 0, 'power3.out']]); M.kf('#field2', 'opacity', [[396, 0], [402, 1, 'softLand']]);
+}
+
+/* ============ JUDGED (468-528) + MARK (528-600) ============ */
+{
+  M.cut(468, { hide: ['#s5'], show: ['#s6'] });
+  const sh = $('#sheet'), cw = 288, ch = 162, g = 8, left = (1920 - (6 * cw + 5 * g)) / 2, top = 70;
+  const PICK = 15;
+  const cells = [];
+  for (let i = 0; i < 24; i++) {
+    const r = Math.floor(i / 6), c = i % 6;
+    const el = mk('div', 'cell', sh, `left:${left + c * (cw + g)}px;top:${top + r * (ch + g)}px;width:${cw}px;height:${ch}px`); el.id = 'c' + i;
+    const im = mk('img', '', el); im.src = `assets/sheet/s${String(i + 1).padStart(2, '0')}.jpg`;
+    cells.push(el);
+  }
+  { const pr = Math.floor(15 / 6), pcol = 15 % 6;
+    cells.forEach((el, i) => { const d = Math.min(5, Math.round(Math.hypot(Math.floor(i / 6) - pr, (i % 6) - pcol)) - 1);
+      if (d > 0) { M.show(el, 468 + d); M.kf(el, 'scale', [[468 + d, 0.92], [476 + d, 1, 'power3.out']]); } }); }
+  const pc = cells[PICK]; mk('div', '', pc).id = 'mark15';
+  const pcx = left + (PICK % 6) * (cw + g) + cw / 2, pcy = top + Math.floor(PICK / 6) * (ch + g) + ch / 2;
+  M.show('#mark15', 470);
+  // the measured motion curve of that film (looks/metrics/09-bauhaus.json, energy per 0.5 s)
+  const E = [5.969, 4.116, 1.579, 1.139, 1.071, 1.424, 5.166, 12.954, 2.225, 1.248, 1.091, 4.73, 17.997, 17.312, 6.126, 16.604, 6.006, 1.222, 1.293, 1.564];
+  const pts = E.map((v, i) => `${(left + 10 + i * (6 * cw + 5 * g - 20) / (E.length - 1)).toFixed(1)},${(top + 4 * (ch + g) - 30 - v / 18 * 560).toFixed(1)}`).join(' ');
+  const pl = $('#cline'); pl.setAttribute('points', pts);
+  const len = 4200; pl.style.strokeDasharray = len;
+  M.kf('#cline', 'strokeDashoffset', [[492, len], [506, 0, 'softInOut']]);
+  M.show('#curve', 492, 510);
+  M.kf('#sheet', 'opacity', [[492, 1], [497, 0.3, 'softLand'], [509, 0.3], [510, 1]]);
+  // camera: pull back onto the sheet, cut, curve, cut to the macro on the marked cell, cut back wide for the collapse
+  M.kf('#sheetcam', 'scale', [[468, 1.3], [488, 1.0, 'softLand'], [491, 1.0], [492, 1.0], [509, 1.03, 'glide'], [510, 2.5], [527, 2.62, 'glide'], [528, 1.0]]);
+  M.kf('#sheetcam', 'x', [[468, 0], [509, 0], [510, (960 - pcx) * 2.5], [527, (960 - pcx) * 2.62, 'glide'], [528, 0]]);
+  M.kf('#sheetcam', 'y', [[468, 0], [509, 0], [510, -90 - (pcy - 540) * 2.5], [527, -90 - (pcy - 540) * 2.62, 'glide'], [528, 0]]);
+  ['492', '510', '528'].forEach(f => M.mark(+f, 'cut', 'judged ' + f));
+  // 528: every other cell collapses toward the pick, then the pick rises and becomes the lockup's picture
+  const others = cells.filter((_, i) => i !== PICK).sort((a, b) => {
+    const d = el => Math.hypot(parseFloat(el.style.left) + cw / 2 - pcx, parseFloat(el.style.top) + ch / 2 - pcy); return d(b) - d(a); });
+  M.cascade(others, { at: 529, gaps: [0, 1], fn: (el, f) => {
+    const dx = (pcx - (parseFloat(el.style.left) + cw / 2)) * 0.35, dy = (pcy - (parseFloat(el.style.top) + ch / 2)) * 0.35;
+    M.kf(el, 'x', [[f, 0], [f + 2, -dx * 0.05, 'softInOut'], [f + 11, dx, 'softLand']]); M.kf(el, 'y', [[f, 0], [f + 2, -dy * 0.05, 'softInOut'], [f + 11, dy, 'softLand']]);
+    M.kf(el, 'scale', [[f + 2, 1], [f + 11, 0.4, 'softLand']]); M.kf(el, 'opacity', [[f + 2, 1], [f + 11, 0, 'softLand']]); M.hide(el, f + 12); } });
+  const tx = 960 - pcx, ty = 360 - pcy, S = 640 / cw;
+  M.kf(pc, 'x', [[544, 0], [547, -tx * 0.04, 'softInOut'], [566, tx, 'softLand']]);
+  M.kf(pc, 'y', [[544, 0], [547, -ty * 0.04, 'softInOut'], [566, ty, 'softLand']]);
+  M.kf(pc, 'scale', [[544, 1], [547, 0.96, 'softInOut'], [566, S, 'softLand']]);
+  const e = []; for (let k = 1; k <= 56; k++) { const i = mk('img', '', pc); i.src = `assets/endc/e${String(k).padStart(3, '0')}.jpg`; e.push(i); }
+  e.forEach((im, k) => M.show(im, 544 + k, k === 55 ? 601 : 544 + k + 1));
+  // wordmark: same type as every line in the film, rises under the picture with a wind-up
+  M.show('#wm', 556); M.show('#tag', 572);
+  M.kf('#wm', 'y', [[556, 150], [559, 160, 'softInOut'], [574, 0, 'softLand']]);
+  M.kf('#wm', 'opacity', [[556, 0], [566, 1, 'softLand']]);
+  M.words('#tag', { at: 572, mech: 'rise', dist: 40, gaps: 2, frames: 12, ease: 'softLand' });
+  M.mark(528, 'logo', 'mark collapses from the contact sheet');
+  M.mark(566, 'lock', 'the pick sits above the wordmark');
+  M.drift('#s6wrap', { prop: 'scale', from: 1.0, to: 1.022, start: 566, end: 600 });
+}
+
+/* ============ COPY: words land whole, 3 f apart; each line holds >= 1.2 s ============ */
+M.show('#line1', 188, 264); M.words('#line1', { at: 188, mech: 'rise', dist: 50, gaps: 3, frames: 8, ease: 'power3.out' });
+M.show('#line2', 272, 358); M.words('#line2', { at: 272, mech: 'rise', dist: 50, gaps: 3, frames: 8, ease: 'power3.out' });
+M.show('#line3', 470, 528); M.words('#line3', { at: 470, mech: 'rise', dist: 50, gaps: 3, frames: 8, ease: 'power3.out' });
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 }); });
+</script>
+</body>
+</html>
