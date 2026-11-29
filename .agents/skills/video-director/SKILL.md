@@ -96,6 +96,19 @@ node .agents/skills/video-director/scripts/text_overlap.mjs projects/<slug>/film
 ```
 FAIL = the frame's headline is covered by other text for ≥ 0.2 s. That is what earlier juries marked as craft flaws (copy crossed by flood words, two crash-in words on top of each other), which no video metric catches. Fix it: move, scale back or blur the other text, or clear a zone around the copy. A deliberate overlap is allowed only with a one-line reason in `NOTE.md`. WARN lines list piles of equal-weight words; check them against craft rule K4.
 
+Then the motion-principles check, the Motion Craft dimension measured before the jury sees it (3-15 s):
+```powershell
+node .agents/skills/video-director/scripts/motion_principles.mjs projects/<slug>/film/index.html --cues projects/<slug>/cues.json --json projects/<slug>/critic/principles.json
+```
+It tracks every element that moves and reports, from the film's own frames:
+- **follow-through**: big moves that overshoot and settle, ease to rest, or hit a dead stop. FAIL when more than half are dead stops.
+- **anticipation**: wind-ups before big moves.
+- **stagger**: 3+ actors starting on one frame in one direction.
+- **focus**: seconds with 3+ prominent actors moving at once.
+- **hero size**: the largest actor at the poster time. FAIL below 12 % of frame width.
+
+Earlier juries' "a flash, then a still" and "a dense wash" show up here as dead stops with 0 % anticipation and as focus overload. Fix every FAIL; give the hero and each hit a wind-up and a settle; offset grouped starts by 2-4 frames. Motion drawn on a canvas (WebGL, three.js) is invisible to it: it reports UNVERIFIED, and that motion is judged on the render.
+
 ## 7. Independent jury (max 3 rounds)
 The maker does not judge its own film. First write the film's cue sheet (one clock for picture, sound and QA; schema `references/cues.schema.json`) from the engine's own timing plus `PLAN.md`:
 ```powershell
@@ -109,11 +122,11 @@ In Claude Code, run `motion-critic` in a **fresh subagent** that did not build t
 (scan a reference clip once with the same script to get its `critic.json`).
 The jury is **design-blind**: it gets the render, the event log, the planned duration and hero time, and the lens, never `PLAN.md`, `BRIEF.md` or the source, so it judges what is on screen and not what was meant. When `REFERENCES.md` measured a clip, also pass its `like.json` path so the jury can quote the grammar gap.
 
-Apply the ranked fix list (Critical items first, plus at least one fix that raises the idea), re-render, and re-judge into `critic/r2`. Before round 2 and 3 are judged, compare the new draft with the previous one blind, so a revision cannot regress unseen:
+Rounds follow the **three passes** in `motion-critic/references/jury-rubric.md` (Round Protocol 5): r1 fixes **weight**, r2 **overlap**, r3 **staging**. The jury scores every dimension each round, but its fix list covers only that round's pass, plus any Critical item or FAIL. Tell the jury which pass the round is. Apply that round's fixes (Critical items first, plus at least one fix that raises the idea), re-render, and re-judge into `critic/r2`. Before round 2 and 3 are judged, compare the new draft with the previous one blind, so a revision cannot regress unseen:
 ```powershell
 .venv\Scripts\python.exe .agents/skills/motionmaxxing/scripts/blind_review.py projects/<slug>/critic/ab --round "r1 vs r2" <prev.mp4> <new.mp4>
 ```
-(the user, or a fresh subagent that only opens `index.html`, picks; the key stays hidden until then). Ship when every dimension is ≥ 8, Idea + Motion Craft are ≥ 9, and no check FAILs. After round 3, or a round that does not raise the total, stop and report the scores honestly.
+(the user, or a fresh subagent that only opens `index.html`, picks; the key stays hidden until then). Ship when every dimension is ≥ 8, Idea + Motion Craft are ≥ 9, and no check FAILs. If the blind A/B prefers the earlier round, roll that round's changes back and say so. Stop after round 3, or when a round neither raises the total nor wins its blind A/B, and report the scores honestly. Ship the version that won the last A/B.
 
 ## 8. Deliver
 - `final.mp4` at spec (verify with `ffprobe -v error -show_format -show_streams`), the editable source, and `NOTE.md` in the engine's format: the one idea, beats and what each buys, what is real vs illustrative, gate numbers quoted from scripts, the jury scores per round, and what you would still improve.

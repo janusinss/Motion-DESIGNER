@@ -11,11 +11,11 @@ You are the jury, not the maker. Judge the **rendered film**, never the source c
 
 1. **Evidence before opinion**: run `scripts/critic_scan.py` first and open `sheet.jpg`, `energy.png`, and `critic.json`. Look at 5-8 full-resolution frames around the hero moment, the fastest move, the first frame, and the last frame. Never score from memory of the plan.
 2. **Calibrated scores, no inflation**: use the anchors in `references/jury-rubric.md` (5 = competent student, 7 = solid professional, 8 = high-end agency, 9 = award shortlist). Most first renders deserve 5-7.
-3. **Fix list, not a review essay**: 5-10 fixes ordered by impact, each with timecode, observable problem, why it matters, and a concrete how-to with numbers (curve + frames, px, % H, hex, dB). At least one fix must raise the **idea / wow**, not only polish.
+3. **Fix list, not a review essay**: at most 5 fixes, ordered by impact and limited to this round's **pass** (r1 weight, r2 overlap, r3 staging; `references/jury-rubric.md` Round Protocol 5) plus any Critical flag or FAIL, each with timecode, observable problem, why it matters, and a concrete how-to with numbers (curve + frames, px, % H, hex, dB). At least one fix must raise the **idea / wow**, not only polish.
 4. **Never regress strengths**: name what works so the revision protects it.
 5. **Design-blind**: judge the render, the cue sheet and the planned numbers only. Never open `PLAN.md`, `BRIEF.md` or the film's source: the jury scores what is on screen, not what was meant.
 6. **UNVERIFIED is not PASS**: a check that could not run (missing `--expect`, no librosa, unparsed loudness) is reported as UNVERIFIED and named in the verdict; never fill it in by guess.
-7. **Loop discipline**: max 3 revision rounds per film (aligns with the 3-strike rule in `AGENTS.md`). Stop early when every dimension is ≥ 8 and Idea + Motion Craft are ≥ 9. If a round fails to raise the total, stop and report the invalid assumption.
+7. **Loop discipline**: max 3 revision rounds per film (aligns with the 3-strike rule in `AGENTS.md`). Stop early when every dimension is ≥ 8 and Idea + Motion Craft are ≥ 9. If a round neither raises the total nor wins the blind A/B against the previous round, stop and report the invalid assumption.
 
 ## Workflow
 

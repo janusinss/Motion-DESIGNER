@@ -88,6 +88,15 @@ Pick the lens by purpose: commercial launch/ad → D&AD · motion/brand/explaine
 2. **Refute pass** (before fixes are applied): a second fresh subagent receives the render and the top 3 fixes and tries to disprove each one (wrong timecode, already true on screen, would break a protected strength, measured evidence contradicts it). Apply only the fixes that survive; record the dropped ones and why.
 3. **Blind A/B between rounds**: before judging round N ≥ 2, compare it with round N-1 on `motionmaxxing/scripts/blind_review.py`, sides hidden. If the earlier round wins, the revision regressed: roll back that change and say so.
 4. **Lesson**: the director appends the final verdict and the 1-3 highest-value fixes to the repo `LESSONS.md`.
+5. **Three-pass fix lists** (one area per round, from the frame-review method motion designers use): the jury still scores all 8 dimensions every round, so totals stay comparable, but the ranked fix list of round N covers only that round's pass. A mixed top-5 changes five things at once, and no one can tell which change helped or hurt.
+
+   | Round | Pass | The jury looks for (on filmstrips around each move, not at full speed) | Evidence the maker brings first |
+   |---|---|---|---|
+   | r1 | **Weight**: does each thing feel like it has mass? | timing and spacing, anticipation before big moves and hits, follow-through and settle on landings, arcs instead of straight lines, the hero as one readable move | `motion_principles.mjs` follow_through + anticipation |
+   | r2 | **Overlap**: does the frame move like one designed system? | stagger (no group starting on one frame), overlapping and secondary action, parts settling after the main mass, one motion grammar | `motion_principles.mjs` stagger |
+   | r3 | **Staging**: is there one thing to look at? | one focus per moment ("make two things stop moving"), hierarchy, hero size and framing, legibility, light leading the eye, the end card | `motion_principles.mjs` focus + hero_size, `text_overlap.mjs` |
+
+   Rules: Critical flags and FAIL checks are fixed in any round, whatever the pass. When a pass has nothing above Minor, the jury says so and moves to the next pass. Fixes from an earlier pass that the blind A/B shows regressed are rolled back before the next pass starts. At most 5 fixes per round, each in the Fix-Writing pattern below (timecode, what is wrong, the number that fixes it).
 
 ## Fix-Writing Patterns (concrete, numeric)
 - Weak: "Make the ending better." → Strong: "`27.0s` logo fades in from nothing → no cause, reads as template → build the mark from the three strokes merging over 20 f expo-out, hold 1.1 s with a ±1 % W breathing edge."
