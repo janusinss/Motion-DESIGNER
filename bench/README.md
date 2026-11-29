@@ -8,8 +8,8 @@ Proof that a change to the repo makes better films, not just different ones. Eac
 - The jury is `motion-critic` in a fresh subagent, design-blind, lens as stated in the brief, max 3 rounds, `critic_scan.py --cues` on the final.
 - Record per brief: repo commit, engine, rounds, final lens total, the 8 dimension scores, FAIL/UNVERIFIED count, wall-clock time. Never edit an earlier row.
 - Films go to `projects/bench-<id>-<commit>/` (only `final.mp4`, `NOTE.md`, source and cue sheet are kept; drafts and critic scans are gitignored).
-- **Target**: median lens total ≥ 8.0 across the five, every film with zero FAIL. Baseline: 7.05 (one film, pre-Director 2.0).
-- Compare versions with a blind A/B (`motionmaxxing/scripts/blind_review.py`) of the same brief, not only by score: a score can drift between juries.
+- **Target**: every brief's latest film wins its head-to-head against the previous version, median lens total ≥ 8.0 across the five, every film with zero FAIL. Baseline: 7.05 (one film, pre-Director 2.0).
+- **Primary signal: head-to-head.** After a run, a fresh subagent that built neither film compares it blind with the latest earlier film of the same brief (`motionmaxxing/scripts/blind_review.py`, sides hidden, 2 fps contact sheets + full-res stills at each film's peak and last second + loudness). Record the pick and its strength (slight / clear / strong) in the head-to-head table of `RESULTS.md`. A repo change counts as an improvement when it wins clearly. Jury totals are secondary: two juries scored near-identical b1 films 0.35 apart, as large as the effects being measured.
 
 ## Briefs
 | id | Type (Part C) | Length | Lens | File |

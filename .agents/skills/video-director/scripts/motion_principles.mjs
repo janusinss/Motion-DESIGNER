@@ -63,7 +63,7 @@ const PAGE_FN = `(async () => {
     actors.forEach((e, i) => { const [x, y, s, a, op] = own(e), k = ancScale(e), r = e.getBoundingClientRect();
       const onScreen = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
       let w = r.width; if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) { const rg = document.createRange(); rg.selectNodeContents(e); w = Math.min(w, rg.getBoundingClientRect().width); }
-      tracks[i].push([+(x * k).toFixed(2), +(y * k).toFixed(2), +s.toFixed(4), +a.toFixed(4), +op.toFixed(3), +vis(e).toFixed(3), Math.round(onScreen), Math.round(w)]); }); }
+      tracks[i].push([+x.toFixed(2), +y.toFixed(2), +s.toFixed(4), +a.toFixed(4), +op.toFixed(3), +vis(e).toFixed(3), Math.round(onScreen), Math.round(w), +k.toFixed(4)]); }); }
   const names = actors.map(e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) + (e.children.length ? '' : ' "' + (e.textContent || '').trim().slice(0, 20) + '"'));
   const kids = actors.map(e => actors.filter(o => o !== e && e.contains(o)).length);
   return { fps, N, W, H, canvasShare: canvasArea / (W * H), names, kids, tracks };
@@ -93,24 +93,24 @@ const nearCut = f => [-1, 0, 1, 2].some(d => cutF.has(f + d));
 const allMoves = [];   // {i, f0, f1, travel, dir, antic, settle, ease, scaleMove}
 D.tracks.forEach((T, i) => {
   if (isCam(i)) return;
-  const sp = T.map((p, f) => f ? Math.hypot(p[0] - T[f - 1][0], p[1] - T[f - 1][1]) + Math.abs(p[2] - T[f - 1][2]) * Math.max(p[7], 40) : 0);
+  const sp = T.map((p, f) => f ? Math.hypot(p[0] - T[f - 1][0], p[1] - T[f - 1][1]) * p[8] + Math.abs(p[2] - T[f - 1][2]) * Math.max(p[7], 40) : 0);
   let f = 1;
   while (f < N) {
     if (sp[f] <= EPS) { f++; continue; }
     let g = f; while (g + 1 < N && (sp[g + 1] > EPS || (g + 2 < N && sp[g + 2] > EPS))) g++;     // allow 1 still frame inside a move
     const a = T[f - 1], b = T[g], dx = b[0] - a[0], dy = b[1] - a[1];
-    const travel = Math.hypot(dx, dy), sc = Math.abs(b[2] - a[2]) / Math.max(a[2], 0.05);
+    const travelL = Math.hypot(dx, dy), travel = travelL * a[8], sc = Math.abs(b[2] - a[2]) / Math.max(a[2], 0.05);
     const big = travel >= BIG_PX || sc >= 0.3;
     const cutAway = g >= N - 2 || nearCut(g + 1) || (T[Math.min(N - 1, g + 2)][5] < 0.3 && T[g][5] >= 0.3);
     if (big && T[f][5] >= 0.3) {
       let antic = false, settle = false, ease = false;
       if (travel >= BIG_PX) {
-        const ux = dx / travel, uy = dy / travel, proj = p => (p[0] - a[0]) * ux + (p[1] - a[1]) * uy;
+        const ux = dx / travelL, uy = dy / travelL, travelU = travelL, proj = p => (p[0] - a[0]) * ux + (p[1] - a[1]) * uy;
         const head = Math.min(g, f + Math.max(3, Math.round((g - f) * 0.35)));
-        for (let k = f; k <= head; k++) if (proj(T[k]) <= -0.02 * travel) { antic = true; break; }
-        for (let k = f; k <= g; k++) if (proj(T[k]) >= 1.015 * travel) { settle = true; break; }
+        for (let k = f; k <= head; k++) if (proj(T[k]) <= -0.02 * travelU) { antic = true; break; }
+        for (let k = f; k <= g; k++) if (proj(T[k]) >= 1.015 * travelU) { settle = true; break; }
         const q = g - Math.max(1, Math.round((g - f) * 0.25));
-        ease = proj(T[g]) - proj(T[q]) <= 0.10 * travel;
+        ease = proj(T[g]) - proj(T[q]) <= 0.10 * travelU;
       } else {          // scale move: overshoot past the final scale, or a slow last quarter
         const s0 = a[2], s1 = b[2], up = s1 > s0;
         for (let k = f; k <= g; k++) if (up ? T[k][2] > s1 * 1.015 : T[k][2] < s1 * 0.985) { settle = true; break; }
@@ -143,7 +143,7 @@ let overload = 0; const overloadSpans = []; let run = null;
 for (let f = 1; f < N; f++) {
   let n = 0;
   D.tracks.forEach((T, i) => { if (isCam(i)) return; const p = T[f], q = T[f - 1];
-    if (p[5] >= 0.6 && p[6] >= 0.04 * frameArea && (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2 || Math.abs(p[2] - q[2]) > 0.004)) n++; });
+    if (p[5] >= 0.6 && p[6] >= 0.04 * frameArea && (Math.hypot(p[0] - q[0], p[1] - q[1]) * p[8] > 2 || Math.abs(p[2] - q[2]) > 0.004)) n++; });
   const t = f / fps, inQuiet = quiet.some(([a, b]) => t >= a && t <= b);
   if (n >= 3 && !inQuiet) { overload++; run = run || { t0: t, peak: 0 }; run.peak = Math.max(run.peak, n); run.t1 = t; }
   else if (run) { if (run.t1 - run.t0 >= 0.3) overloadSpans.push(run); run = null; }
