@@ -1,0 +1,212 @@
+[
+ {
+  "t": 0.8,
+  "frame": 24,
+  "type": "enter",
+  "label": "Cold"
+ },
+ {
+  "t": 0.8,
+  "frame": 24,
+  "type": "word",
+  "label": "Cold"
+ },
+ {
+  "t": 0.9667,
+  "frame": 29,
+  "type": "enter",
+  "label": "all"
+ },
+ {
+  "t": 0.9667,
+  "frame": 29,
+  "type": "word",
+  "label": "all"
+ },
+ {
+  "t": 1.1667,
+  "frame": 35,
+  "type": "enter",
+  "label": "day."
+ },
+ {
+  "t": 1.1667,
+  "frame": 35,
+  "type": "word",
+  "label": "day."
+ },
+ {
+  "t": 2.4,
+  "frame": 72,
+  "type": "cut",
+  "label": "macro mouth -> wide day"
+ },
+ {
+  "t": 2.4,
+  "frame": 72,
+  "type": "show",
+  "label": "#sun"
+ },
+ {
+  "t": 3.3667,
+  "frame": 101,
+  "type": "exit",
+  "label": "#claim"
+ },
+ {
+  "t": 5.4,
+  "frame": 162,
+  "type": "cut",
+  "label": "wide -> melting cube"
+ },
+ {
+  "t": 7.4,
+  "frame": 222,
+  "type": "cut",
+  "label": "cube -> wide dusk"
+ },
+ {
+  "t": 7.4,
+  "frame": 222,
+  "type": "show",
+  "label": "#sun"
+ },
+ {
+  "t": 8.6,
+  "frame": 258,
+  "type": "cut",
+  "label": "dusk -> night dip"
+ },
+ {
+  "t": 9.4,
+  "frame": 282,
+  "type": "cut",
+  "label": "night -> dawn cap (hero)"
+ },
+ {
+  "t": 10,
+  "frame": 300,
+  "type": "hit",
+  "label": "cap seal breaks"
+ },
+ {
+  "t": 10.0333,
+  "frame": 301,
+  "type": "show",
+  "label": "#fogA"
+ },
+ {
+  "t": 10.1333,
+  "frame": 304,
+  "type": "show",
+  "label": "#fogB"
+ },
+ {
+  "t": 10.2,
+  "frame": 306,
+  "type": "show",
+  "label": "#fogC"
+ },
+ {
+  "t": 10.2667,
+  "frame": 308,
+  "type": "show",
+  "label": "#fogD"
+ },
+ {
+  "t": 10.6333,
+  "frame": 319,
+  "type": "enter",
+  "label": "Next"
+ },
+ {
+  "t": 10.6333,
+  "frame": 319,
+  "type": "word",
+  "label": "Next"
+ },
+ {
+  "t": 10.8333,
+  "frame": 325,
+  "type": "enter",
+  "label": "morning,"
+ },
+ {
+  "t": 10.8333,
+  "frame": 325,
+  "type": "word",
+  "label": "morning,"
+ },
+ {
+  "t": 10.9667,
+  "frame": 329,
+  "type": "enter",
+  "label": "still"
+ },
+ {
+  "t": 10.9667,
+  "frame": 329,
+  "type": "word",
+  "label": "still"
+ },
+ {
+  "t": 11.1667,
+  "frame": 335,
+  "type": "enter",
+  "label": "ice."
+ },
+ {
+  "t": 11.1667,
+  "frame": 335,
+  "type": "word",
+  "label": "ice."
+ },
+ {
+  "t": 11.5667,
+  "frame": 347,
+  "type": "exit",
+  "label": "#next1"
+ },
+ {
+  "t": 11.6333,
+  "frame": 349,
+  "type": "exit",
+  "label": "#next2"
+ },
+ {
+  "t": 12,
+  "frame": 360,
+  "type": "cut",
+  "label": "hero -> frost name"
+ },
+ {
+  "t": 12,
+  "frame": 360,
+  "type": "show",
+  "label": "#fogE"
+ },
+ {
+  "t": 12,
+  "frame": 360,
+  "type": "show",
+  "label": "#fogF"
+ },
+ {
+  "t": 12.3667,
+  "frame": 371,
+  "type": "show",
+  "label": "#mark"
+ },
+ {
+  "t": 13,
+  "frame": 390,
+  "type": "enter",
+  "label": "driftwood.example"
+ },
+ {
+  "t": 13,
+  "frame": 390,
+  "type": "word",
+  "label": "driftwood.example"
+ }
+]

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftwood - Sundial (15 s, 9:16)</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* ACCENT = cold (ice, fog, frost, the cold bounce). Never on ordinary type. */
+:root {
+  --stone: #CFC6B6;
+  --ink: #1C1B19;
+  --accent: #8FD3F4;
+  --font: "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#main { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #BFB6A6; color: var(--ink); font-family: var(--font); font-weight: 500; }
+.sky { position: absolute; inset: 0; }
+#skyDawn  { background: linear-gradient(180deg, #7F9BB2 0%, #B9C3C8 38%, #E2D5C4 60%, #CFC6B6 100%); }
+#skyDay   { background: linear-gradient(180deg, #9EC3DD 0%, #D5E3EA 40%, #F4EEE2 62%, #E6DDCD 100%); opacity: 0; }
+#skyNoon  { background: linear-gradient(180deg, #E9EEF0 0%, #FBF8F1 45%, #FFFDF8 62%, #F1EADF 100%); opacity: 0; }
+#skyDusk  { background: linear-gradient(180deg, #5E5F7A 0%, #C9835A 40%, #EDB27E 60%, #B88E6E 100%); opacity: 0; }
+#skyNight { background: linear-gradient(180deg, #0A111B 0%, #142031 50%, #1E2A38 62%, #121820 100%); opacity: 0; }
+#skyDawn2 { background: linear-gradient(180deg, #8A9DB4 0%, #E7B996 40%, #F6D9BC 60%, #D9C6AE 100%); opacity: 0; }
+#sun { position: absolute; left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,252,240,1) 0%, rgba(255,246,222,.85) 9%, rgba(255,236,200,.35) 26%, rgba(255,230,190,0) 62%); opacity: 0; }
+#chill { position: absolute; left: 0; top: 0; width: 900px; height: 700px; margin: -350px 0 0 -450px; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(175,228,252,.85), rgba(143,211,244,.35) 45%, rgba(143,211,244,0) 100%); }
+#coolwash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; background: radial-gradient(90% 60% at 50% 47%, rgba(170,226,252,.9), rgba(120,190,230,.45) 60%, rgba(90,150,200,.25) 100%); }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#grade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,16,10,.28) 100%); }
+#grain { position: absolute; inset: -40px; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.6 -.3'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+.fog { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='4' seed='3'/><feColorMatrix values='0 0 0 0 .93  0 0 0 0 .97  0 0 0 0 1  2.6 0 0 0 -1.05'/></filter><rect width='600' height='600' filter='url(%23f)'/></svg>");
+  background-size: 600px 600px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, rgba(0,0,0,.55) 60%, transparent 100%); mask-image: radial-gradient(closest-side, #000 25%, rgba(0,0,0,.55) 60%, transparent 100%);
+  filter: blur(3px); }
+.line { position: absolute; left: 0; width: 1080px; text-align: center; white-space: pre; letter-spacing: -0.02em; }
+#claim { top: 262px; font-size: 118px; line-height: 140px; color: var(--ink); }
+#next1 { top: 300px; font-size: 88px; line-height: 104px; color: #2A2118; }
+#next2 { top: 404px; font-size: 88px; line-height: 104px; color: #2A2118; }
+#markWrap { position: absolute; left: 0; top: 1265px; width: 1080px; height: 260px; perspective: 900px; }
+#mark { position: absolute; left: 0; top: 0; width: 1080px; text-align: center; font-size: 190px; line-height: 220px; font-weight: 600; letter-spacing: -0.04em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='3' seed='9'/><feColorMatrix values='0 0 0 0 .80  0 0 0 0 .91  0 0 0 0 .97  0 0 0 -2.2 1.9'/></filter><rect width='300' height='300' fill='%23F4FBFF'/><rect width='300' height='300' filter='url(%23c)'/></svg>");
+  filter: drop-shadow(0 2px 0 rgba(90,120,135,.35)) drop-shadow(0 0 10px rgba(143,211,244,.45));
+  transform-origin: 50% 60%; transform: rotateX(34deg); clip-path: inset(0 100% 0 0); }
+#url { position: absolute; left: 0; top: 1490px; width: 1080px; text-align: center; font-size: 46px; line-height: 56px; color: #3A3127; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<div id="main">
+  <div id="skyDawn" class="sky"></div>
+  <div id="skyDay" class="sky"></div>
+  <div id="skyNoon" class="sky"></div>
+  <div id="skyDusk" class="sky"></div>
+  <div id="skyNight" class="sky"></div>
+  <div id="skyDawn2" class="sky"></div>
+  <div id="sun"></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+
+  <!-- hero fog (DOM over the canvas so the motion gate can see it) -->
+  <div id="fogG" class="fog" style="width:340px;height:300px"></div>
+  <div id="fogA" class="fog" style="width:300px;height:220px"></div>
+  <div id="fogB" class="fog" style="width:380px;height:260px"></div>
+  <div id="fogC" class="fog" style="width:460px;height:300px"></div>
+  <div id="fogD" class="fog" style="width:560px;height:240px"></div>
+  <div id="fogE" class="fog" style="width:820px;height:260px"></div>
+  <div id="fogF" class="fog" style="width:980px;height:300px"></div>
+
+ <div id="chill"></div>
+  <div id="coolwash"></div>
+  <div id="claim" class="line">Cold all day.</div>
+  <div id="next1" class="line">Next morning,</div>
+  <div id="next2" class="line">still ice.</div>
+  <div id="markWrap"><div id="mark">Driftwood</div></div>
+  <div id="url" class="line">driftwood.example</div>
+
+  <div id="grade"></div>
+  <div id="grain"></div>
+</div>
+
+<script src="./runtime/vendor/gsap.min.js"></script>
+<script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 15, width: 1080, height: 1920, clock: 'smooth' });
+const F = (s) => Math.round(s * 30);
+
+/* ---------- shot list (frames) ---------- */
+const CUT = { wide1: 72, cube: 162, wide2: 222, night: 258, hero: 282, end: 360 };
+M.mark(CUT.wide1, 'cut', 'macro mouth -> wide day');
+M.mark(CUT.cube, 'cut', 'wide -> melting cube');
+M.mark(CUT.wide2, 'cut', 'cube -> wide dusk');
+M.mark(CUT.night, 'cut', 'dusk -> night dip');
+M.mark(CUT.hero, 'cut', 'night -> dawn cap (hero)');
+M.mark(CUT.end, 'cut', 'hero -> frost name');
+M.mark(F(10.0), 'hit', 'cap seal breaks');
+
+/* ---------- deterministic helpers ---------- */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a, b, u) => a + (b - a) * u;
+const sm = (u) => u * u * (3 - 2 * u);
+
+function stoneTexture(THREE) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d'), r = rng(11);
+  g.fillStyle = '#CEC5B4'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 2600; i++) {           // soft mottling
+    const x = r() * 1024, y = r() * 1024, rad = 6 + r() * 60, a = .03 + r() * .05;
+    g.fillStyle = r() < .5 ? `rgba(120,108,90,${a})` : `rgba(245,240,228,${a})`;
+    g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+  }
+  for (let i = 0; i < 9000; i++) {           // pits
+    g.fillStyle = `rgba(90,80,66,${.12 + r() * .25})`;
+    g.fillRect(r() * 1024, r() * 1024, 1 + r() * 2.2, 1 + r() * 2.2);
+  }
+  g.strokeStyle = 'rgba(110,98,82,.18)'; g.lineWidth = 1.4;  // faint veins
+  for (let v = 0; v < 7; v++) { let x = r() * 1024, y = r() * 1024; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 30; k++) { x += (r() - .5) * 60; y += 14 + r() * 20; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.2, 1.2); t.anisotropy = 8;
+  return t;
+}
+function woodTexture(THREE) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+  const g = c.getContext('2d'), r = rng(5);
+  g.fillStyle = '#8E7C67'; g.fillRect(0, 0, 1024, 256);
+  for (let i = 0; i < 180; i++) {
+    const x = r() * 1024, w = .6 + r() * 3.5, a = .08 + r() * .22;
+    g.fillStyle = r() < .55 ? `rgba(60,48,36,${a})` : `rgba(206,192,170,${a})`;
+    g.fillRect(x, 0, w, 256);
+  }
+  for (let k = 0; k < 3; k++) { const x = 120 + r() * 800; g.fillStyle = 'rgba(55,42,30,.35)'; g.beginPath(); g.ellipse(x, 60 + r() * 140, 10, 26, 0, 0, 6.283); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+let COLD = null, ICEMATS = [], PUDDLE = null, STAIN = null;
+
+/* ---------- the 3D scene ---------- */
+const hero = M.hero3d('#gl', {
+  width: 1080, height: 1920,
+  envMap: 'room', envIntensity: .9, toneMapping: 'neutral',
+  key: { position: [-6, 1, -5], intensity: 2.4 },
+  rim: { position: [5, 3, -6], intensity: 0 },
+  ground: { y: -5, opacity: 0 },              // enables shadows; our own stone receives them
+  camera: { fov: 34, position: [0, 3.6, 6.8], target: [0, .9, 0] },
+  build: async (THREE, scene) => {
+    const { RoundedBoxGeometry } = await import('./runtime/hero3d/vendor/addons/geometries/RoundedBoxGeometry.js');
+    // stone ledge
+    const stoneMap = stoneTexture(THREE);
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(12, 1.4, 6.2),
+      new THREE.MeshStandardMaterial({ map: stoneMap, roughness: .92, metalness: 0, color: '#ffffff' }));
+    ledge.position.set(0, -.7, -.6);
+    // bottle body (lathe)
+    const prof = [[0, 0], [.36, 0], [.405, .025], [.42, .07], [.42, 1.96], [.41, 2.04], [.37, 2.13], [.31, 2.21], [.285, 2.27], [.285, 2.36]].map(([x, y]) => new THREE.Vector2(x, y));
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 96),
+      new THREE.MeshPhysicalMaterial({ color: '#23413F', roughness: .42, metalness: .05, clearcoat: .35, clearcoatRoughness: .5, side: THREE.DoubleSide }));
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(.272, .016, 12, 96), new THREE.MeshStandardMaterial({ color: '#B8BDBA', roughness: .25, metalness: 1 }));
+    lip.rotation.x = Math.PI / 2; lip.position.y = 2.36;
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(.268, .268, .5, 64, 1, true), new THREE.MeshStandardMaterial({ color: '#9aa3a2', roughness: .3, metalness: 1, side: THREE.BackSide }));
+    inner.position.y = 2.11;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(.27, 64), new THREE.MeshStandardMaterial({ color: '#0d1a1d', roughness: .6 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = 2.12;
+    const bottle = new THREE.Group(); bottle.add(body, lip, inner, floor);
+    // ice: three cubes that go in, one stray
+    const iceMat = () => new THREE.MeshPhysicalMaterial({ color: '#E8F6FF', roughness: .16, transmission: .82, thickness: .25, ior: 1.31, clearcoat: 1, clearcoatRoughness: .2, attenuationColor: '#BFE6FA', attenuationDistance: .6, emissive: '#6E93A8', emissiveIntensity: .35, transparent: true, opacity: 1 });
+    const mk = (s) => { const m = iceMat(); ICEMATS.push(m); return new THREE.Mesh(new RoundedBoxGeometry(s, s, s, 3, s * .18), m); };
+    const ice1 = mk(.2), ice2 = mk(.19), ice3 = mk(.18), stray = mk(.21);
+    // the cap: driftwood
+    const capMat = new THREE.MeshStandardMaterial({ map: woodTexture(THREE), roughness: .85 });
+    const capCyl = new THREE.Mesh(new THREE.CylinderGeometry(.3, .305, .34, 96), capMat);
+    capCyl.position.y = .17;
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(.26, .3, .03, 96), capMat); capTop.position.y = .355;
+    const cap = new THREE.Group(); cap.add(capCyl, capTop);
+    // melt water + the dry ring it leaves
+    PUDDLE = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshPhysicalMaterial({ color: '#9C9384', roughness: .04, metalness: 0, clearcoat: 1, transparent: true, opacity: .0 }));
+    PUDDLE.rotation.x = -Math.PI / 2;
+    const puddle = new THREE.Group(); puddle.add(PUDDLE); puddle.position.set(.86, .004, .66);
+    STAIN = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 72), new THREE.MeshStandardMaterial({ color: '#8E8372', roughness: .95, transparent: true, opacity: 0 }));
+    STAIN.rotation.x = -Math.PI / 2;
+    const stain = new THREE.Group(); stain.add(STAIN); stain.position.set(.86, .003, .66);
+    // cold bounce from the open mouth
+    COLD = new THREE.PointLight('#8FD3F4', 0, 6, 1.6); COLD.position.set(0, 2.5, .1); scene.add(COLD);
+    return { ledge, bottle, cap, ice1, ice2, ice3, stray, puddle, stain };
+  },
+  state: (t, o, ctx) => {
+    const { key } = ctx, f = ctx.f;
+    const S = {};
+    /* --- the sun: a day parameter d, 0 = sunrise, 1 = sunset --- */
+    let d, keyI, env, exp = 1, rimI = 0, rimPos = [5, 3, -6], cold = 0;
+    let sunCol = [1, .78, .58];
+    if (f < CUT.night) {
+      d = key(t, [[0, -.08], [2.0, 0, 'gentleIn'], [5.4, .46, 'cruise'], [7.4, .80, 'cruise'], [8.6, 1.04, 'gentleIn']]);
+      const hi = Math.sin(Math.PI * clamp(d));
+      keyI = d < 0 ? 0 : clamp(d / .05) * (2.6 + 2.6 * hi) * (d > .95 ? clamp((1.04 - d) / .09) : 1);
+      env = d < 0 ? .38 : mix(.26, .42, hi) * (d > .85 ? mix(1, .5, clamp((d - .85) / .19)) : 1);
+      exp = 1 + .22 * sm(clamp((t - 4.4) / 1.8)) - .22 * sm(clamp((t - 6.6) / 1.2));     // a slow noon burn, not a step
+      const warm = 1 - hi;
+      sunCol = d > .5 ? [1, mix(.97, .52, warm), mix(.92, .3, warm)] : [1, mix(.97, .74, warm), mix(.92, .55, warm)];
+    } else if (f < CUT.hero) {                     // night: one moon glint travelling the shoulder
+      d = 1.2; keyI = 0; env = .07; exp = 1;
+      const g = clamp((f - CUT.night - 2) / 22);
+      rimI = f < CUT.night + 2 ? 0 : 1.6; rimPos = [mix(-6, 6, sm(g)), 3.6, -4.5];
+    } else {                                       // dawn two
+      d = key(t, [[9.4, .0], [15, .07]]); keyI = key(t, [[9.4, 1.2], [10.0, 2.8], [15, 3.2]]);
+      env = key(t, [[9.4, .22], [10.0, .3], [15, .36]]); exp = key(t, [[13.6, 1], [15, 1.08]]);
+      sunCol = [1, .74, .52];
+      cold = key(t, [[9.95, 0], [10.25, 9, 'snapSettle'], [12.0, 4], [15, 2.4]]);
+    }
+    const az = clamp(d, -.1, 1.1);
+    S.keyPosition = [-7 + 14 * az, .5 + 6.8 * Math.sin(Math.PI * clamp(az)), -5.5];
+    S.keyIntensity = keyI; S.envIntensity = env; S.exposure = exp; S.rimIntensity = rimI; S.rimPosition = rimPos;
+    ctx.keyLight.color.setRGB(...sunCol);
+    ctx.rimLight.color.setRGB(.62, .74, 1);
+    COLD.intensity = cold;
+    window.__sunD = d;
+
+    /* --- ice: three in, one misses the rim and skitters out --- */
+    const fall = (t0, x, z, ry, landY) => key(t, [[t0, [x, 3.9, z]], [t0 + .38, [x * .4, 2.3, z * .4], 'gentleIn'], [t0 + .5, [x * .3, landY, z * .3], 'softLand']]);
+    const bob = key(t, [[10.0, 0], [10.07, .025, 'softLand'], [10.3, 0, 'softInOut']]);
+    const objs = {
+      ice1: { position: fall(.0, .05, .03, 0, 2.23), rotation: key(t, [[0, [.3, .2, .1]], [.6, [.05, .9, .02]]]) },
+      ice2: { position: fall(.18, -.08, -.04, 0, 2.245), rotation: key(t, [[.18, [-.4, .5, .2]], [.8, [-.04, 1.3, .06]]]) },
+      ice3: { position: fall(.34, .02, .1, 0, 2.235), rotation: key(t, [[.34, [.2, -.4, .3]], [.95, [.03, -.6, .05]]]) },
+    };
+    if (t > 9.9) ['ice1', 'ice2', 'ice3'].forEach((k, i) => { objs[k].position = [objs[k].position[0], objs[k].position[1] + bob * (1 - .25 * i), objs[k].position[2]]; });
+    // stray cube: clips the rim at .62 s, bounces out to the right, lands on the stone at 1.25 s, slides
+    const sp = key(t, [[.2, [.36, 4.2, .2]], [.62, [.3, 2.4, .18], 'gentleIn'], [.92, [.62, 2.0, .42], 'softLand'], [1.25, [.86, .105, .66], 'gentleIn'], [1.55, [.86, .105, .66], 'softLand']]);
+    const melt = sm(clamp((t - 3.2) / 4.4));       // 3.2 -> 7.6 s
+    objs.stray = { position: [sp[0], .105 * (1 - melt * .85) + (sp[1] - .105), sp[2]],
+      rotation: key(t, [[.2, [.4, .3, .6]], [1.25, [1.6, 1.1, 2.2]], [1.55, [1.571, 1.2, 1.571], 'softLand']]),
+      scale: [1 - .45 * melt, 1 - .88 * melt, 1 - .45 * melt], visible: t < 7.75 };
+    ICEMATS[3].opacity = 1 - .6 * clamp((t - 6.8) / .9);
+    // puddle grows with the melt, dries 7.4-8.5 s to a ring
+    const grow = sm(clamp((t - 3.6) / 4.0)), dry = sm(clamp((t - 7.5) / 1.0));
+    const pr = .05 + .38 * grow;
+    objs.puddle = { scale: [pr, 1, pr * .82], visible: t > 3.6 && t < 8.6 };
+    PUDDLE.material.opacity = .85 * grow * (1 - dry);
+    objs.stain = { scale: [.43, 1, .35], visible: t > 7.4 };
+    STAIN.material.opacity = .32 * dry;
+
+    /* --- the cap: drops on and screws down; at the hero winds back, twists 1.5 turns, lifts off --- */
+    let capPos = key(t, [[1.45, [0, 3.7, 0]], [1.75, [0, 2.36, 0], 'gentleIn'], [1.82, [0, 2.345, 0], 'softLand'], [1.9, [0, 2.36, 0], 'softLand']]);
+    let capRot = [0, key(t, [[1.75, 0], [2.25, -1.4, 'softLand']]), 0];
+    if (f >= CUT.night) {
+      const tw = key(t, [[9.5, 0], [9.6, .14, 'softLand'], [10.05, -9.42, 'whip']]);   // starts from the hook's -1.4   // wind-back, then 540 deg
+      capRot = [key(t, [[10.0, 0], [10.6, .5, 'accelExit']]), -1.4 + tw, key(t, [[10.0, 0], [10.6, -.35, 'accelExit']])];
+      capPos = key(t, [[9.95, [0, 2.36, 0]], [10.12, [0, 2.62, 0], 'snapSettle'], [10.3, [0, 2.6, 0], 'softLand'], [10.6, [1.4, 3.0, .2], 'accelExit']]);
+      if (f >= CUT.end) { capPos = [-.78, .3, .55]; capRot = [Math.PI / 2, 0, .4]; }
+    }
+    objs.cap = { position: capPos, rotation: capRot };
+    S.objects = objs;
+
+    /* --- cameras (cuts are state changes on marked frames) --- */
+    let cam;
+    if (f < CUT.wide1) cam = { position: key(t, [[0, [.75, 3.55, 1.15]], [2.4, [.95, 3.75, 1.55], 'glide']]), target: [0, 2.28, 0], fov: 32 };
+    else if (f < CUT.cube) cam = { position: key(t, [[2.4, [.25, 2.35, 7.6]], [5.4, [.1, 2.5, 7.9], 'glide']]), target: [.15, 1.8, 0], fov: 33 };
+    else if (f < CUT.wide2) cam = { position: key(t, [[5.4, [2.05, .7, 2.5]], [5.7, [1.86, .62, 2.26], 'softLand'], [7.4, [1.7, .56, 2.0], 'glide']]), target: [.72, .2, .45], fov: 30 };
+    else if (f < CUT.night) cam = { position: key(t, [[7.4, [-.55, 2.45, 7.6]], [8.6, [-.65, 2.4, 7.3], 'glide']]), target: [0, 1.75, 0], fov: 33 };
+    else if (f < CUT.hero) cam = { position: [-.4, 2.4, 7.2], target: [0, 1.7, 0], fov: 33 };
+    else if (f < CUT.end) cam = { position: key(t, [[9.4, [.95, 3.15, 2.2]], [12.0, [.62, 2.86, 1.6], 'glide']]), target: [0, 2.35, 0], fov: 32 };
+    else cam = { position: key(t, [[12.0, [.1, 3.5, 7.4]], [15, [.05, 3.4, 7.0], 'glide']]), target: [0, .72, .4], fov: 34 };
+    S.camera = cam;
+    return S;
+  },
+});
+
+/* ---------- sky + sun (HTML behind the transparent canvas) ---------- */
+M.kf('#skyDay', 'opacity', [[F(2.0), 0], [F(3.2), 1, 'softInOut']]);
+M.kf('#skyNoon', 'opacity', [[F(4.2), 0], [F(5.6), 1, 'softInOut'], [F(6.8), 1], [F(7.4), 0, 'softInOut']]);
+M.kf('#skyDusk', 'opacity', [[F(6.6), 0], [F(7.5), 1, 'softInOut']]);
+M.kf('#skyNight', 'opacity', [[CUT.night, 0], [CUT.night + 1, 1]]);       // the dip: one hard frame (PR-A12)
+M.kf('#skyDawn2', 'opacity', [[CUT.hero - 1, 0], [CUT.hero, 1]]);
+// sun disc rides the arc behind the ledge (wide shots only)
+M.kf('#sun', 'x', [[CUT.wide1, 120], [CUT.cube, 470, 'glide'], [CUT.wide2, 760], [CUT.night, 900, 'glide']]);
+M.kf('#sun', 'y', [[CUT.wide1, 560], [CUT.cube, 170, 'glide'], [CUT.wide2, 260], [CUT.night, 520, 'gentleIn']]);
+M.show('#sun', CUT.wide1, CUT.cube); M.show('#sun', CUT.wide2, CUT.night);
+M.kf('#sun', 'opacity', [[CUT.wide1, .9], [CUT.cube - 1, .9], [CUT.wide2, .75], [CUT.night - 1, .75]]);
+
+/* ---------- copy ---------- */
+M.words('#claim', { at: F(.8), mech: 'rise', dist: 70, gaps: [5, 6], frames: 14, ease: 'softLand', words: () => ({ from: { y: 70, opacity: 0 } }) });
+M.exit('#claim', { at: F(3.35), frames: 12, ease: 'accelExit', to: { y: -60, blur: 6 }, hide: true });
+
+M.words('#next1', { at: F(10.62), mech: 'rise', dist: 56, gaps: [6], frames: 14, ease: 'softLand', words: () => ({ from: { y: 56, opacity: 0 } }) });
+M.words('#next2', { at: F(10.98), mech: 'rise', dist: 56, gaps: [6], frames: 14, ease: 'softLand', words: () => ({ from: { y: 56, opacity: 0 } }) });
+// exit in reading order, 3 f apart, all gone before the cut (r2 overlap fix)
+[...document.querySelectorAll('#next1 .mw, #next2 .mw')].forEach((w, i) =>
+  M.exit(w, { at: F(11.42) + 3 * i, frames: 10, ease: 'accelExit', to: { y: -24, opacity: 0 }, hide: true }));
+
+/* ---------- hero fog: spills over the lip, rolls down the body (hero shot), then lies on the stone (end shot) ---------- */
+const MOUTH = [560, 820];   // screen position of the mouth in the hero shot
+const fogs = [
+  ['#fogG', 1, [0, -20], [20, -420], 1.0, 2.8],
+  ['#fogA', 0, [-10, -30], [-150, -330], 1.0, 2.6],
+  ['#fogB', 3, [20, -20], [170, -260], .95, 2.2],
+  ['#fogC', 5, [-60, 10], [-330, 520], .9, 2.3],
+  ['#fogD', 7, [60, 10], [300, 640], .85, 2.2],
+];
+fogs.forEach(([id, lag, p0, p1, op, sc]) => {
+  const a = F(10.02) + lag;
+  M.kf(id, 'x', [[a, MOUTH[0] + p0[0]], [a + 16, MOUTH[0] + p0[0] + p1[0] * .35, 'softLand'], [CUT.end + 30, MOUTH[0] + p0[0] + p1[0], 'glide']]);
+  M.kf(id, 'y', [[a, MOUTH[1] + p0[1]], [a + 16, MOUTH[1] + p0[1] + p1[1] * .3, 'softLand'], [CUT.end + 30, MOUTH[1] + p0[1] + p1[1], 'glide']]);
+  M.kf(id, 'xPercent', [[0, -50]]); M.kf(id, 'yPercent', [[0, -50]]);
+  M.kf(id, 'scale', [[a, .3], [a + 18, 1, 'softLand'], [CUT.end + 30, sc, 'glide']]);
+  M.kf(id, 'opacity', [[a - 1, 0], [a + 6, op, 'softLand'], [CUT.end - 20, op * .8], [CUT.end - 1, op * .5], [CUT.end, 0]]);
+});
+// end shot: a low bank of fog lies across the stone and thins as the frost forms
+[['#fogE', 1180, 1290, .75], ['#fogF', 980, 1330, .6]].forEach(([id, x0, y, op], i) => {
+  M.kf(id, 'xPercent', [[0, -50]]); M.kf(id, 'yPercent', [[0, -50]]);
+  M.kf(id, 'x', [[CUT.end, x0 - 520], [CUT.end + 40, x0 - 560 - i * 40, 'softLand'], [450, x0 - 640 - i * 60, 'glide']]);
+  M.kf(id, 'y', [[CUT.end, y]]);
+  M.kf(id, 'opacity', [[CUT.end, op], [F(13.2), op * .55, 'softInOut'], [450, op * .25, 'softInOut']]);
+  M.show(id, CUT.end, 450);
+});
+
+/* ---------- the cold bloom from the opened mouth (the hero's light event) ---------- */
+M.kf('#chill', 'x', [[0, 545]]); M.kf('#chill', 'y', [[0, 905]]);
+M.kf('#chill', 'scale', [[F(10.0), .4], [F(10.0) + 8, 1.15, 'snapSettle'], [CUT.end, 1.3, 'glide']]);
+M.kf('#chill', 'opacity', [[F(10.0), 0], [F(10.0) + 6, .95, 'softLand'], [F(11.0), .6, 'softInOut'], [CUT.end - 1, .45], [CUT.end, 0]]);
+
+M.kf('#coolwash', 'opacity', [[F(10.0) - 1, 0], [F(10.0) + 3, .85, 'crashIn'], [F(10.0) + 30, .18, 'softLand'], [CUT.end - 1, .12], [CUT.end, 0]]);
+
+/* ---------- the name, written in frost on the stone ---------- */
+M.kf('#mark', 'clipPath', [[F(12.35), 'inset(0% 100% 0% 0%)'], [F(12.35) + 14, 'inset(0% 0% 0% 0%)', 'softLand']]);
+M.kf('#markWrap', 'scale', [[F(12.35), 1.0], [450, 1.012, 'cruise']]);
+M.words('#url', { at: F(13.0), mech: 'rise', dist: 30, frames: 12, ease: 'softLand' });
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+{
+ "tool": "look-audit",
+ "file": "the clip (sha256 ad0756c4358e, 10 s)",
+ "fps": 24.0,
+ "size": [
+  1920,
+  1080
+ ],
+ "analysis": [
+  480,
+  270
+ ],
+ "fails": 1,
+ "warnings": 3,
+ "accent": null,
+ "brand": [],
+ "look": null,
+ "flags": [
+  {
+   "check": "accent-share",
+   "severity": "warn",
+   "frame": 156,
+   "t": 6.5,
+   "note": "the accent's hue family covers more than 25 % of the frame in 1 stretch(es) (longest 3.0 s) outside a declared colour event: keep it a signal, with one designed flood of 2 s at most"
+  },
+  {
+   "check": "second-hue",
+   "severity": "warn",
+   "frame": 0,
+   "t": 0.0,
+   "note": "a second hue (11.5 deg) shows in 100 % of the samples at 21.2 % of the frame: a second accent. The support hue sits beside the accent (10-30 % of the samples, <= 8 % of the frame); imagery in its own colours is declared with --imagery"
+  },
+  {
+   "check": "hue-count",
+   "severity": "warn",
+   "frame": 0,
+   "t": 0.0,
+   "note": "2 hue groups more than 30 degrees apart (10 and 310 deg): one accent family, plus a support hue declared in the tokens (C.second, or --second)"
+  },
+  {
+   "check": "banned-hue",
+   "severity": "fail",
+   "frame": 0,
+   "t": 0.0,
+   "note": "a banned colour region (orange/amber, beige/cream, purple/violet or neon) covers >= 0.5 % of 20 samples; a brand-supplied colour is declared in the tokens (cinetic:brand-supplied) or with --brand"
+  }
+ ],
+ "floor": {
+  "moving": {
+   "share": 1.0,
+   "need": 0.65,
+   "ok": true,
+   "read_lock_frames": 0
+  },
+  "depth": {
+   "share": 1.0,
+   "need": 0.5,
+   "ok": true,
+   "shots": [
+    {
+     "shot": [
+      0,
+      48
+     ],
+     "share": 1.0,
+     "depth": true
+    },
+    {
+     "shot": [
+      48,
+      96
+     ],
+     "share": 0.368,
+     "depth": true
+    },
+    {
+     "shot": [
+      96,
+      144
+     ],
+     "share": 1.0,
+     "depth": true
+    },
+    {
+     "shot": [
+      144,
+      192
+     ],
+     "share": 1.0,
+     "depth": true
+    }
+   ],
+   "gate": false
+  },
+  "carried": {
+   "share": 0.0,
+   "need": 0.4,
+   "ok": true,
+   "seams": [],
+   "na": true
+  },
+  "device": {
+   "max_gap_s": 0,
+   "need_s": 3,
+   "ok": true,
+   "gaps": []
+  },
+  "light": {
+   "acts": [
+    {
+     "act": "film",
+     "light": true
+    }
+   ],
+   "ok": true,
+   "gate": false
+  },
+  "scale": {
+   "share": 0.0,
+   "need": 0.3,
+   "ok": true,
+   "cuts": [],
+   "na": true
+  },
+  "picture": {
+   "flat": {
+    "mean": 0.016,
+    "frames_over": 0.0,
+    "need": {
+     "mean": [
+      0.25,
+      0.9
+     ],
+     "frames_over": 0.05
+    },
+    "target": {
+     "mean": [
+      0.43,
+      0.85
+     ],
+     "frames_over": 0.18
+    },
+    "ok": false,
+    "target_ok": false
+   },
+   "edges": {
+    "mean": 0.1911,
+    "need": [
+     0.006,
+     0.12
+    ],
+    "target": 0.059,
+    "ok": false,
+    "target_ok": false
+   },
+   "saturated": {
+    "mean": 0.4989,
+    "hsv": 0.2072,
+    "need": 0.022,
+    "target": 0.045,
+    "ok": true,
+    "target_ok": true
+   },
+   "bleed": {
+    "acts": [
+     {
+      "act": "part1",
+      "frames": [
+       0,
+       192
+      ],
+      "bleed_at": 0,
+      "ok": true
+     }
+    ],
+    "share": 1.0,
+    "need": 0.25,
+    "target": 1.0,
+    "ok": true,
+    "target_ok": true
+   },
+   "skeleton": {
+    "frames": [],
+    "samples": 0,
+    "max_bars": 2,
+    "need": 3,
+    "ok": true,
+    "target_ok": true
+   },
+   "filler": {
+    "frames": [],
+    "samples": 0,
+    "share": 0.0,
+    "boxes": [],
+    "need": {
+     "samples": 3,
+     "share": 0.1
+    },
+    "ok": true,
+    "target_ok": true
+   },
+   "haze": {
+    "frames": [
+     144
+    ],
+    "samples": 1,
+    "measured": 1,
+    "share": 1.0,
+    "max": 0.0317,
+    "median": 0.0317,
+    "need": {
+     "lift": 0.025,
+     "samples": 3,
+     "share": 0.2
+    },
+    "ok": true,
+    "target_ok": true
+   },
+   "plate": {
+    "frames": [],
+    "samples": 0,
+    "measured": 16,
+    "share": 0.0,
+    "fields": [],
+    "need": {
+     "samples": 3,
+     "share": 0.1
+    },
+    "ok": true,
+    "target_ok": true
+   },
+   "cards": {
+    "frames": [],
+    "samples": 0,
+    "dark": 0,
+    "share": 0.0,
+    "steps": [],
+    "grounds": [],
+    "need": {
+     "samples": 3,
+     "share": 0.2,
+     "step": 8.0
+    },
+    "ok": true,
+    "target_ok": true
+   },
+   "void": {
+    "frames": [],
+    "samples": 0,
+    "measured": 16,
+    "share": 0.0,
+    "spread": 0.0,
+    "L": null,
+    "need": {
+     "share": 0.8,
+     "warn": 0.6,
+     "step": 8.0
+    },
+    "ok": true,
+    "target_ok": true,
+    "warn": false,
+    "excused": false,
+    "stage_ok": true
+   },
+   "falloff": {
+    "share": 0.865,
+    "raw": 0.906,
+    "target": 0.35,
+    "ok": true,
+    "target_ok": true
+   },
+   "wash": {
+    "saturated": 0.4989,
+    "frames_over": 0.4,
+    "need": [
+     0.6,
+     0.65
+    ],
+    "target": [
+     0.32,
+     0.25
+    ],
+    "ok": true,
+    "target_ok": false
+   },
+   "neutral": {
+    "mean": 0.0807,
+    "target": 0.4,
+    "ok": true,
+    "target_ok": false
+   },
+   "accent": {
+    "mean": 0.2052,
+    "h": 305.0,
+    "source": "dominant",
+    "target": [
+     0.06,
+     0.15
+    ],
+    "ok": true,
+    "target_ok": false
+   },
+   "second": {
+    "frames": 1.0,
+    "h": 11.5,
+    "target": 0.09,
+    "ok": true,
+    "target_ok": true
+   },
+   "colour": {
+    "neutral": 0.0807,
+    "saturated": 0.4989,
+    "wash_share": 0.4,
+    "events": [],
+    "accent": {
+     "h": 305.0,
+     "source": "dominant",
+     "mean": 0.2052,
+     "p95": 0.7036,
+     "runs": [
+      {
+       "frames": [
+        156,
+        228
+       ],
+       "s": 3.0
+      }
+     ],
+     "flood_ok": false
+    },
+    "second": {
+     "h": 11.5,
+     "frames": 1.0,
+     "share_when": 0.2117,
+     "support": false,
+     "second_accent": true,
+     "declared": false
+    }
+   },
+   "ok": false,
+   "target": {
+    "ok": false,
+    "misses": [
+     "flat",
+     "edges",
+     "wash",
+     "neutral",
+     "accent"
+    ]
+   },
+   "reported_only": true
+  },
+  "pass": true
+ },
+ "measures": {
+  "fps": 24.0,
+  "frames": 240,
+  "seconds": 10.0,
+  "body_frames": 192,
+  "cuts": [],
+  "shots": [
+   [
+    0,
+    240
+   ]
+  ],
+  "shot_lengths": [
+   10.0
+  ],
+  "shot_median": 10.0,
+  "shot_spread": null,
+  "shot_longest_over_shortest": 1.0,
+  "shots_over_4s": 1.0,
+  "one_take": true,
+  "starts_per_s": 2.0,
+  "region_starts_per_s": 19.25,
+  "concurrency": 1.513,
+  "idle_share": 0.0,
+  "living_holds": 1.0,
+  "moving_share": 1.0,
+  "camera_share": 0.857,
+  "read_locks": [],
+  "carried_share": null,
+  "seams": 0,
+  "cut_sync": null,
+  "hue_groups": 2,
+  "accent_p95": null,
+  "ground_L": 0.8899,
+  "ground_C": 0.0457,
+  "ink_L": 0.4829,
+  "grain": null,
+  "vignette": null,
+  "type_issues": 0,
+  "words": [],
+  "small_text": 0,
+  "type_reads": [],
+  "picture": {
+   "flat": 0.016,
+   "flat_frames_over": 0.0,
+   "edges": 0.1911,
+   "falloff": 0.865,
+   "saturated": 0.4989,
+   "bleed_acts": [
+    true
+   ],
+   "bleed_share": 1.0,
+   "skeleton_samples": 0,
+   "filler_samples": 0,
+   "haze_samples": 1,
+   "haze_max": 0.0317,
+   "saturated_out": 0.4989,
+   "wash_share": 0.4,
+   "neutral": 0.0807,
+   "accent": 0.2052,
+   "accent_flood_ok": false,
+   "second_frames": 1.0,
+   "second_support": false,
+   "second_accent": true,
+   "target_misses": [
+    "flat",
+    "edges",
+    "wash",
+    "neutral",
+    "accent"
+   ],
+   "pass": false
+  },
+  "framing": {
+   "samples": 16,
+   "centred": 0,
+   "centred_share": 0.0,
+   "centred_frames": [],
+   "bleed_share": 1.0
+  }
+ },
+ "marks": {
+  "record": null,
+  "samples": 0,
+  "of": 20
+ },
+ "pass": false
+}

@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "source": "motionmaxxing draft3.mp4.events.json",
+ "fps": 30,
+ "duration": 15.0,
+ "cuts": [
+  2.4,
+  5.4,
+  7.4,
+  8.6,
+  9.4,
+  12
+ ],
+ "hits": [
+  {
+   "t": 10,
+   "label": "cap seal breaks"
+  },
+  {
+   "t": 10.0,
+   "label": "drop"
+  },
+  {
+   "t": 12.0,
+   "label": "logo"
+  }
+ ],
+ "breaths": [
+  [
+   8.6,
+   9.4
+  ]
+ ],
+ "holds": [
+  [
+   14.0,
+   14.95
+  ]
+ ],
+ "beats": [
+  {
+   "t0": 0.0,
+   "t1": 2.4,
+   "role": "hook"
+  },
+  {
+   "t0": 2.4,
+   "t1": 5.4,
+   "role": "turn"
+  },
+  {
+   "t0": 5.4,
+   "t1": 7.4,
+   "role": "proof"
+  },
+  {
+   "t0": 7.4,
+   "t1": 8.6,
+   "role": "proof"
+  },
+  {
+   "t0": 8.6,
+   "t1": 9.4,
+   "role": "breath"
+  },
+  {
+   "t0": 9.4,
+   "t1": 12.0,
+   "role": "hero"
+  },
+  {
+   "t0": 12.0,
+   "t1": 15.0,
+   "role": "cta"
+  }
+ ],
+ "hero": {
+  "t0": 9.4,
+  "t1": 12.0,
+  "poster": 10.7
+ }
+}

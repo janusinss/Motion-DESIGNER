@@ -75,3 +75,6 @@ projects/**/film/hero*.mp4
 projects/**/film/hero*.mp4.events.json
 projects/**/glimpse/
 projects/**/look*/
+# per-shot still sheets (s1/, s2/ ...) rendered for checking; they regenerate
+projects/**/film/s[0-9]/
+projects/**/film/s[0-9][0-9]/
