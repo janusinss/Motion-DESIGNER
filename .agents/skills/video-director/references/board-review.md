@@ -47,4 +47,12 @@ Retelling: <one sentence> | peak: p<NN> | poster: p<NN> | matches the one true t
 B1..B10: PASS/FAIL (panels) ...
 Fixes (max 5, ranked): p<NN> - what - how
 ```
+## Calibration (2026-12-02)
+The bench b1 films were tested on their finished boards, each reviewed by its own fresh two-message reviewer. The b1 rerun had beaten the earlier b1 clearly in the blind head-to-head.
+- The **retelling** separated them. The earlier film's retelling missed half its idea ("checks the plan and judges the render"); the rerun's matched.
+- The **FAIL counts** did not separate them: 6 against 7.
+- The rerun's reviewer independently found the jury's top two notes from the board alone: copy dwarfed by the image (B2), and eight near-identical race panels (B5, p8-p15).
+
+So B1-B10 are a fix list, never a score. Never rank two films by their FAIL counts; the blind head-to-head does that.
+
 SHIP-TO-MOTION needs step 1 to match and zero FAIL. Otherwise REVISE: fix the blocking pass, re-run `storyboard.mjs`, review again (max 2 board rounds, then show the user the open FAILs with the board).
