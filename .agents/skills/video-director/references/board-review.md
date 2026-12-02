@@ -1,0 +1,43 @@
+# Board review (step 4.5)
+
+Run in a fresh subagent that did not build the film. It judges **staging, hierarchy and the idea** from the board, never polish: placeholder art, plain eases and missing grain are expected at this stage and are not marked down.
+
+## Inputs
+- `board/board.jpg` (the sheet: one panel per beat, yellow arrows = measured moves, dashed arrows = intended moves from `notes.json`).
+- `board/animatic.mp4` (panels held for their beats, cut on the beat, with the score when one exists).
+- `board/board.json` (beat times, panel times, marks per panel).
+- The lens (Motion Awards, CICLOPE, Staff Pick, D&AD) and the format (16:9, 9:16).
+- **Only after step 1:** the one true thing from `BRIEF.md` (one line). Never `PLAN.md` beyond the captions on the sheet, never the source.
+
+## Step 1: retell before reading
+From the panels and the animatic alone, write:
+1. one sentence on what the film says;
+2. the panel number of its peak (where the eye should stop);
+3. the panel you would use as the poster.
+
+Then read the one true thing. **FAIL** when the retelling misses it, or the peak or poster panel is not the planned hero beat.
+
+## Step 2: checklist
+Each line gets PASS or FAIL with panel numbers. A FAIL needs a one-line fix.
+
+| # | Check | FAIL when |
+|---|---|---|
+| B1 | **One subject per panel.** The eye lands on one thing within about 0.5 s. | Two equal-weight subjects, or the subject is unclear. |
+| B2 | **Copy carries its beat.** Copy that the beat depends on is the panel's first or second read, on a clean ground. | An image or texture dwarfs it (copy cap height under about a third of the subject's height), or anything crosses it. |
+| B3 | **Hook.** Panel 1 has a subject. For ads and hype cuts, the hook reads by 1 s in the animatic. | Panel 1 is empty build-up, a lone texture, or a logo with nothing said. |
+| B4 | **Eye path.** Arrows chain across cuts: an exit leads into the next entry, or a reversal is deliberate and visible. | Direction flips with no reason, or the eye has to search each new panel. |
+| B5 | **Contrast between neighbours.** Scale, angle, layout or ground changes beat to beat; each act looks different. | 3 or more consecutive panels with the same layout, scale and direction. |
+| B6 | **Hero is the poster.** The hero panel holds the film's biggest subject, one continuous move arrow, and everything inside an 80 px margin. | Another panel is bigger or clearer, or the hero arrow splits into several moves. |
+| B7 | **Every move earns its beat.** Each arrow serves the beat's "buys" caption. | A panel with 4 or more mark groups (focus overload), or a move that does nothing for its beat. |
+| B8 | **Energy shape.** The animatic's cut rate follows the planned curve: a designed breath before a drop (C1b), the peak at 55-80 % of runtime. | Even cut rate throughout, or the peak sits outside 55-80 %. |
+| B9 | **End card.** The last panel sits on a clean ground, is built from the film's own material, and reads at thumbnail size. | Busy ground, a stock wordmark, or copy that needs full screen to read. |
+| B10 | **Safe zones (9:16).** Copy stays out of the bottom 20 % and the right-hand UI rail. | Any copy panel breaks the zone. |
+
+## Output
+```
+BOARD: SHIP-TO-MOTION | REVISE
+Retelling: <one sentence> | peak: p<NN> | poster: p<NN> | matches the one true thing: yes/no
+B1..B10: PASS/FAIL (panels) ...
+Fixes (max 5, ranked): p<NN> - what - how
+```
+SHIP-TO-MOTION needs step 1 to match and zero FAIL. Otherwise REVISE: fix the blocking pass, re-run `storyboard.mjs`, review again (max 2 board rounds, then show the user the open FAILs with the board).

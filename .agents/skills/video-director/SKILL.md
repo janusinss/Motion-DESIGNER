@@ -1,6 +1,6 @@
 ---
 name: video-director
-description: Default entry point inside Motion-DESIGNER for making, directing, or finishing any video end to end - launch film, fast-paced/hype launch cut, ad or commercial spot, social reel, explainer, logo sting, product demo, title sequence, music/lyric video, data story, art loop, teaser, or 3D product hero. Runs preflight, directs the concept (video-prompt-enhancer engine), locks ONE engine (motionmaxxing, cinetic, HyperFrames, Remotion, anidoodle, huashu-art-motion, Manim, Blender) and checks the concept against that engine's own bans, builds the hero moment first, runs the engine's native gates, sends the render to an independent motion-critic jury for up to 3 revision rounds, and delivers final.mp4 + NOTE.md. Use this before reaching for hyperframes, cinetic, motionmaxxing, or any global video skill whenever the request is "make/create/build/render a video" in this repository. For a plan only, it hands off to video-prompt-enhancer.
+description: Default entry point inside Motion-DESIGNER for making, directing, or finishing any video end to end - launch film, fast-paced/hype launch cut, ad or commercial spot, social reel, explainer, logo sting, product demo, title sequence, music/lyric video, data story, art loop, teaser, or 3D product hero. Runs preflight, directs the concept (video-prompt-enhancer engine), locks ONE engine (motionmaxxing, cinetic, HyperFrames, Remotion, anidoodle, huashu-art-motion, Manim, Blender) and checks the concept against that engine's own bans, boards every beat as directional panels plus an animatic for sign-off before motion polish, builds the hero moment first, runs the engine's native gates, sends the render to an independent motion-critic jury for up to 3 revision rounds, and delivers final.mp4 + NOTE.md. Use this before reaching for hyperframes, cinetic, motionmaxxing, or any global video skill whenever the request is "make/create/build/render a video" in this repository. For a plan only, it hands off to video-prompt-enhancer.
 ---
 
 # Video Director
@@ -72,6 +72,7 @@ projects/<slug>/
   BRIEF.md  PLAN.md          # step 2
   REFERENCES.md  refs/       # step 2.3 (measured grammar JSON only; reference clips stay out of git)
   film/                      # the engine's own layout (motionmaxxing: index.html, runtime/, STORYBOARD.md, audio/, look/)
+  board/                     # step 4.5: board.jpg + board.json kept; panels/ and animatic.mp4 regenerate
   critic/                    # motion-critic output per round: critic/r1, critic/r2 ...
   NOTE.md                    # delivery note (engine format), written last
 ```
@@ -80,8 +81,21 @@ projects/<slug>/
 - Remotion (direct): `remotion-create` (per-project `npx`; nothing installs at the repo root).
 - Others: follow `ENGINE/SKILL.md`; keep outputs under `projects/<slug>/`.
 
+## 4.5 Board before motion (≈20 min)
+A directional storyboard catches staging, hierarchy and idea problems while they cost minutes; after motion polish they cost a jury round. Earlier juries' top notes (copy dwarfed by the image next to it, eight near-identical panels in a row, an idea the frames do not say) were all visible on a board of the first draft.
+1. **Blocking pass.** In the engine's own source, put every beat's key pose at its time with plain moves: one ease, no overshoot, no secondary motion, no grain or particles. Final copy at final size; placeholder art is fine. Sound: the planned track, or a click on the beat grid. This pass is the skeleton every later step polishes; it is not thrown away.
+2. **Board** (≈35 s for an HTML film):
+   ```powershell
+   node .agents/skills/video-director/scripts/storyboard.mjs projects/<slug>/film/index.html --plan projects/<slug>/PLAN.md [--notes projects/<slug>/board/notes.json]
+   ```
+   One panel per beat-table row at its key pose (70 % into the beat, or `pose` per beat in the notes), with yellow arrows for every move measured from the page: path from start through pose to end with IN/OUT, zoom ticks, rotation, camera PUSH/PULL/PAN, cut count. Under each panel: the beat's buys, copy, motion and sound from `PLAN.md`. Out: `board/board.jpg` (the sheet), `board/board.json`, `board/board.html`, `board/panels/`, and `board/animatic.mp4` (panels held for their beats, cut on the beat, with `film/audio/mix.wav` when it exists).
+   - Motion drawn on a canvas (WebGL, three.js) is invisible to the measurement. Draw the intended arrows in `board/notes.json`: `{"beats":{"3":{"pose":6.1,"note":"fog radiates from the cap","arrows":[{"from":[540,900],"to":[540,300],"label":"rise"}]}}}`, coordinates in film pixels.
+   - Engines without a seek-safe HTML page (cinetic Remotion, anidoodle, Manim, Blender): render one still per beat at its pose time with the engine's still command into `board/panels/`, tile them (`ffmpeg -i p%02d.jpg -vf tile=3x<rows> board.jpg`), and write each beat's move under its panel as one line: subject, direction, IN/OUT.
+3. **Board review** in a fresh subagent that did not build the film, against `references/board-review.md`. Give it `board.jpg`, `animatic.mp4` and the lens; it retells the film from the panels before it reads BRIEF.md's one true thing. Fix every FAIL in the blocking pass, then re-run the board.
+4. **Sign-off.** Show the user `board.jpg` and `animatic.mp4` with the review verdict and get a yes before motion polish. The board is where staging, hierarchy and the order of beats change; the hero clip in step 5 is where the feel of the move changes. motionmaxxing's `film/STORYBOARD.md` stays the written source; the board is its picture.
+
 ## 5. Hero first
-Build the hero moment (60-75 % of runtime) and its hardest seam **before anything else**. Render 3-5 stills around it and look at them, then render the hero **as a 2-3 s clip with its sound** (stills cannot show whether a move reads at speed). Show the user the clip and the poster still and get a yes before building the rest; this is the riskiest decision in the film and the cheapest place to change it. If it does not read at speed, change the idea or the staging now. The rest of the film is built around a hero that already works.
+Polish the hero moment (60-75 % of runtime) and its hardest seam **before any other beat**, on top of the signed-off blocking pass. Render 3-5 stills around it and look at them, then render the hero **as a 2-3 s clip with its sound** (stills cannot show whether a move reads at speed). Show the user the clip and the poster still and get a yes before building the rest; this is the riskiest decision in the film and the cheapest place to change it. If it does not read at speed, change the idea or the staging now. The rest of the film is built around a hero that already works.
 
 Hero craft (from earlier juries, `LESSONS.md`): the hero is ONE continuous move a viewer can follow, landing on a held frame of at least 0.5 s; the poster frame keeps every element inside an 80 px margin; each act gets its own light event; the end mark is built from the film's own material, not set as a stock wordmark.
 
@@ -136,4 +150,4 @@ Rounds follow the **three passes** in `motion-critic/references/jury-rubric.md` 
 - Ask before pushing, before any paid API spend (ElevenLabs, image generation, HeyGen generation via `media-use`), and before downloading binaries. HyperFrames asks once whether to send its usage note; respect the answer.
 
 ## Time budget (for a 15-30 s film)
-Preflight + direction 15 % · hero stills by 30 % · full draft with sound by 50 % · gates + jury rounds 50-85 % · final render + NOTE 85-100 %. A 2 h job keeps this shape; renders are slow, so cut every later look from one early full draft.
+Preflight + direction 15 % · board signed off by 25 % · hero clip by 35 % · full draft with sound by 50 % · gates + jury rounds 50-85 % · final render + NOTE 85-100 %. A 2 h job keeps this shape; renders are slow, so cut every later look from one early full draft.

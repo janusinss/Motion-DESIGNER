@@ -78,3 +78,6 @@ projects/**/look*/
 # per-shot still sheets (s1/, s2/ ...) rendered for checking; they regenerate
 projects/**/film/s[0-9]/
 projects/**/film/s[0-9][0-9]/
+projects/**/board/panels/
+projects/**/board/*.mp4
+projects/**/board/board.html

@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const { launchChrome } = await import(pathToFileURL(path.join(here, '../../motionmaxxing/scripts/_cdp.mjs')).href);
+const { openFilm } = await import(pathToFileURL(path.join(here, '_film.mjs')).href);
 
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
@@ -82,11 +82,9 @@ const PAGE_FN = `(async (step, minPx) => {
   return { fps, dur, frames: out, contains };
 })`;
 
-const ch = await launchChrome({ args: ['--allow-file-access-from-files'], width: 1920, height: 1080 });
+const { ch, page: p } = await openFilm(file);
 let data;
 try {
-  const p = await ch.newPage();
-  await p.goto(pathToFileURL(path.resolve(file)).href);
   data = JSON.parse(await p.eval(`(${PAGE_FN})(${step}, ${minPx}).then(JSON.stringify)`, { timeout: 900000 }));
 } finally { try { await ch.close(); } catch {} }
 if (data.error) { console.error('error: ' + data.error); process.exit(2); }
