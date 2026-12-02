@@ -82,12 +82,9 @@ try {
   const beats = beatTable(fs.readFileSync(planPath, 'utf8'), fps);
   if (!beats.length) throw new Error(`no beat table in ${planPath} (first column must be a range like "0.0-2.4 s")`);
 
-  // cuts from the render's event log, when one exists
+  // cuts: read from the page itself after the measuring seeks (motionmaxxing's window.__events, so a blocking
+  // pass with no render yet still shows its cuts); fall back to a render's event log
   const cutT = [];
-  for (const n of ['final.mp4.events.json', 'draft.mp4.events.json']) {
-    const p = path.join(filmDir, n);
-    if (fs.existsSync(p)) { for (const e of JSON.parse(fs.readFileSync(p, 'utf8'))) if (e.type === 'cut') cutT.push(e.t); break; }
-  }
 
   // ---- measure every beat: actor boxes at start / pose / end ----
   const plan = beats.map((b, i) => {
@@ -121,6 +118,16 @@ try {
   })`;
   const D = JSON.parse(await page.eval(`${MEASURE}(${JSON.stringify(plan)}).then(JSON.stringify)`, { timeout: 900000 }));
   if (D.error) throw new Error(D.error);
+  const pageEv = JSON.parse(await page.eval(`(() => { let e = window.__events; if (typeof e === 'function') e = e(); return JSON.stringify(Array.isArray(e) ? e : []); })()`));
+  let cutSrc = 'page';
+  for (const e of pageEv) if (e && e.type === 'cut') cutT.push(e.t ?? e.frame / fps);
+  if (!cutT.length) {
+    cutSrc = 'none';
+    for (const n of ['final.mp4.events.json', 'draft.mp4.events.json']) {
+      const p = path.join(filmDir, n);
+      if (fs.existsSync(p)) { for (const e of JSON.parse(fs.readFileSync(p, 'utf8'))) if (e.type === 'cut') cutT.push(e.t ?? e.frame / fps); cutSrc = n; break; }
+    }
+  }
 
   // ---- directional marks per beat ----
   const isCam = j => D.kids[j] >= 5;
@@ -241,7 +248,7 @@ try {
   const sheetH = await page.eval(`(async () => { await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); return document.body.scrollHeight + ${gap}; })()`);
   await page.setViewport(sheetW, sheetH);
   fs.writeFileSync(path.join(outDir, 'board.jpg'), await page.shot({ format: 'jpeg', quality: 88 }));
-  fs.writeFileSync(path.join(outDir, 'board.json'), JSON.stringify({ film: path.relative(outDir, path.resolve(file)), size, fps, boards }, null, 1));
+  fs.writeFileSync(path.join(outDir, 'board.json'), JSON.stringify({ film: path.relative(outDir, path.resolve(file)), size, fps, cuts: { source: cutSrc, t: cutT.map(t => +t.toFixed(3)) }, boards }, null, 1));
 } finally { try { await ch.close(); } catch {} }
 
 // ---- animatic: each panel held for its beat, cut on the beat ----
@@ -263,6 +270,7 @@ if (!argv.includes('--no-animatic')) {
   const r = spawnSync('ffmpeg', args, { encoding: 'utf8' });
   if (r.status !== 0) { console.error('animatic: ffmpeg failed: ' + (r.stderr || '').split('\n')[0]); anim = ''; }
 }
-const B = JSON.parse(fs.readFileSync(path.join(outDir, 'board.json'), 'utf8')).boards;
+const BJ = JSON.parse(fs.readFileSync(path.join(outDir, 'board.json'), 'utf8')), B = BJ.boards;
+console.log(`cuts: ${BJ.cuts.t.length} from ${BJ.cuts.source === 'none' ? 'nowhere (no window.__events cuts and no render event log: per-beat cut counts read 0)' : BJ.cuts.source}`);
 for (const bd of B) console.log(`#${String(bd.n).padStart(2)} ${bd.t0.toFixed(1)}-${bd.t1.toFixed(1)} s ${bd.role.padEnd(6)} pose ${bd.pose.toFixed(2)} s  ${bd.marks.length} marks${bd.cam ? '  ' + bd.cam : ''}${bd.cuts ? '  ' + bd.cuts + ' cuts' : ''}`);
 console.log(`BOARD: ${B.length} panels -> ${path.join(outDir, 'board.jpg')}${anim ? ` | animatic ${anim}${audio ? ' (with score)' : ''}` : ''}`);
