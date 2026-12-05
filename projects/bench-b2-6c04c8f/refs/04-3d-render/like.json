@@ -1,0 +1,133 @@
+{
+ "source": "like.py: the grammar of the clip (sha256 ad0756c4358e, 10 s)",
+ "density": {
+  "startsPerSec": [
+   1.6,
+   2.4
+  ],
+  "concurrent": [
+   1.21,
+   1.82
+  ],
+  "idleMax": 0.13
+ },
+ "seams": {
+  "carriedMin": 0.9,
+  "mix": {
+   "dissolveUi": 1.0
+  },
+  "mixTvdMax": 0.35
+ },
+ "picture": {
+  "target": {
+   "flatMax": 0.018,
+   "edgesMin": 0.172,
+   "saturatedMin": 0.449
+  }
+ },
+ "like": {
+  "clip": "sha256 ad0756c4358e, 10 s",
+  "seconds": 10.0,
+  "fps": 24.0,
+  "size": [
+   1920,
+   1080
+  ],
+  "shots": {
+   "count": 1,
+   "median_s": 10.0,
+   "q25_s": 10.0,
+   "q75_s": 10.0,
+   "longest_s": 10.0,
+   "cuts_per_s": 0.0,
+   "one_take": true
+  },
+  "changes": {
+   "count": 1,
+   "median_s": 5.0,
+   "per_s": 0.1,
+   "carried_share": 1.0
+  },
+  "cut_on_sound": null,
+  "tempo": {
+   "bpm": 117.0,
+   "source": "onsets",
+   "cuts_on_beat": null,
+   "cuts_on_downbeat": null,
+   "note": "tempo from onsets (TrackError)"
+  },
+  "camera": {
+   "moving_share": 0.748,
+   "zoom_share": 0.6,
+   "speed_pxs_median": 36.3
+  },
+  "moves": {
+   "count": 2,
+   "families": {
+    "front": 1.0,
+    "symmetric": 0.0,
+    "back": 0.0,
+    "linear": 0.0
+   },
+   "mean_pxs_median": 715.9
+  },
+  "transitions": {
+   "hard": 0,
+   "carried": 0,
+   "flash": 0,
+   "dip": 0,
+   "soft": 1
+  },
+  "type": {
+   "text_share": 0.45,
+   "line_height_median": 0.178,
+   "line_height_largest": 0.212,
+   "confidence": 0.7,
+   "unsure_share": 0.5,
+   "note": "estimates from glyph lines read without OCR (confident lines only); heights are a share of the frame height"
+  },
+  "moments": {
+   "kinds": {
+    "type": 0,
+    "ui": 0,
+    "picture": 2,
+    "graphic": 0
+   },
+   "sequence": [
+    "picture",
+    "picture"
+   ],
+   "note": "what each picture shows, read from one frame of it: picture (footage or a photograph), ui, type, graphic"
+  },
+  "density": {
+   "starts_per_s": 2.0,
+   "concurrency": 1.513,
+   "idle_share": 0.0,
+   "living_holds": 1.0
+  },
+  "palette": {
+   "ground": 0.369,
+   "ink": 0.052,
+   "accent": 0.105,
+   "tones": {
+    "light": 0.4,
+    "mid": 0.2,
+    "dark": 0.0,
+    "field": 0.4
+   },
+   "hues": "not recorded: the film keeps its own colours"
+  },
+  "picture": {
+   "flat": 0.016,
+   "edges": 0.1911,
+   "saturated": 0.4989,
+   "falloff": 0.865,
+   "bleed_share": 1.0
+  },
+  "blur": {
+   "policy": "crisp",
+   "fast_vs_still_sharpness": 1.261,
+   "fast_frames": 112
+  }
+ }
+}

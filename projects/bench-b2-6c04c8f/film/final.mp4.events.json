@@ -1,0 +1,92 @@
+[
+ {
+  "t": 0.3333,
+  "frame": 10,
+  "type": "enter",
+  "label": "Cold"
+ },
+ {
+  "t": 0.3333,
+  "frame": 10,
+  "type": "word",
+  "label": "Cold"
+ },
+ {
+  "t": 0.6,
+  "frame": 18,
+  "type": "enter",
+  "label": "all"
+ },
+ {
+  "t": 0.6,
+  "frame": 18,
+  "type": "word",
+  "label": "all"
+ },
+ {
+  "t": 0.7667,
+  "frame": 23,
+  "type": "enter",
+  "label": "day."
+ },
+ {
+  "t": 0.7667,
+  "frame": 23,
+  "type": "word",
+  "label": "day."
+ },
+ {
+  "t": 3.2,
+  "frame": 96,
+  "type": "exit",
+  "label": "#l1"
+ },
+ {
+  "t": 3.3,
+  "frame": 99,
+  "type": "exit",
+  "label": "#l2"
+ },
+ {
+  "t": 5.4,
+  "frame": 162,
+  "type": "cut",
+  "label": "noon wide -> glass close"
+ },
+ {
+  "t": 7.6,
+  "frame": 228,
+  "type": "cut",
+  "label": "glass dusk -> night low angle"
+ },
+ {
+  "t": 9,
+  "frame": 270,
+  "type": "cut",
+  "label": "night -> dawn pour frame"
+ },
+ {
+  "t": 11.6,
+  "frame": 348,
+  "type": "cut",
+  "label": "pour -> end card"
+ },
+ {
+  "t": 12.2,
+  "frame": 366,
+  "type": "enter",
+  "label": "Driftwood"
+ },
+ {
+  "t": 12.2,
+  "frame": 366,
+  "type": "word",
+  "label": "Driftwood"
+ },
+ {
+  "t": 12.8,
+  "frame": 384,
+  "type": "enter",
+  "label": "#url"
+ }
+]

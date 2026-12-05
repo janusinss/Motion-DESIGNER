@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftwood · Sundial</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* One sans (Inter), one accent with ONE meaning. ACCENT = cold (ice, frost, the cold light). */
+:root { --ink: #1B2B3A; --accent: #A8E6FF; --font: "Inter", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#main { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #cfd8de; color: var(--ink); font-family: var(--font); font-weight: 540; }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.line { position: absolute; left: 0; width: 1080px; text-align: center; white-space: pre; font-size: 180px; line-height: 190px; letter-spacing: -0.035em; }
+#l1 { top: 100px; font-size: 370px; line-height: 390px; letter-spacing: -0.045em; }
+#l2 { top: 532px; font-size: 150px; line-height: 160px; letter-spacing: -0.03em; }
+#name { top: 280px; font-weight: 560; font-size: 200px; line-height: 210px; letter-spacing: -0.04em; }
+#url { top: 520px; font-size: 92px; line-height: 104px; letter-spacing: -0.01em; font-weight: 480; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="haze" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence id="hzT" type="fractalNoise" baseFrequency="0.0035 0.045" numOctaves="2" seed="7" result="n"/>
+    <feOffset id="hzO" in="n" dx="0" dy="0" result="m"/>
+    <feDisplacementMap id="hzD" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div id="main">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="l1" class="line">Cold</div>
+  <div id="l2" class="line">all day.</div>
+  <div id="name" class="line">Driftwood</div>
+  <div id="url" class="line">driftwood.example</div>
+</div>
+
+<script src="./runtime/vendor/gsap.min.js"></script>
+<script src="./runtime/motion.js"></script>
+<script>
+/* SEEK CONTRACT: everything visible is a pure function of t. The 3D layer is drawn by state(t) (absolute values every frame). */
+const FPS = 30, DUR = 15;
+const M = Motion.film({ fps: FPS, duration: DUR, width: 1080, height: 1920, clock: 'smooth' });
+const EZ = Motion.ease;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerp3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const seg = (t, t0, t1, e) => { const k = clamp((t - t0) / (t1 - t0)); return e ? (typeof e === 'function' ? e : EZ[e])(k) : k; };
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* monotone cubic through keys [[x, y]] (time-lapse clock: smooth rate changes, never runs backwards) */
+function monotone(keys) {
+  const n = keys.length, xs = keys.map(k => k[0]), ys = keys.map(k => k[1]), d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; } }
+  return x => { if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1]; let i = 0; while (x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], u = (x - xs[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1]; };
+}
+
+/* ---------- the clock: film seconds -> hour of day (24 h pass in one sun circuit) ---------- */
+const TAU = monotone([[0, 6.15], [1.2, 6.5], [2.8, 8.2], [5.4, 12.6], [6.4, 17.0], [7.3, 19.4], [7.6, 19.9], [9.0, 28.95], [10.3, 29.4], [10.38, 29.5], [10.7, 30.35], [11.6, 30.75], [15, 32.4]]);   // dusk settles before the night cut; the sun crests on the first pour clink
+const SKY = [ // hour, top, horizon
+  [4.5, '#0a1a2e', '#1c2e42'], [5.4, '#2b4a66', '#c98a6a'], [6.1, '#6f9ab8', '#f5c39a'], [7.5, '#7fb4dc', '#f2e2cc'], [10, '#8cc6ec', '#f4f1e8'],
+  [12.6, '#d7ecf6', '#fffaf0'], [16, '#7fb2d8', '#f3e1c4'], [18.3, '#4a6888', '#f29b66'], [19.3, '#1a2c48', '#7a5e4e'], [21, '#081a2c', '#152a3c'],
+  [28.5, '#0a1a2e', '#1c2e42'], [29.6, '#3a6584', '#eda67a'], [30.3, '#7fb6d8', '#f6d6b6'], [31.5, '#8cc4e4', '#f5ecde']];
+
+/* ---------- layout (world units, plank top at y = 0) ---------- */
+const BX = -0.4, BZ = 0, GX = 0.62, GZ = 0.35;
+const POUR_ROT = -2.6, MOUTH_H = 2.15, PIV = 1.2;
+const MOUTH_POUR = [GX - 0.03, 1.38, GZ];
+const BOTTLE_POUR = [MOUTH_POUR[0] + MOUTH_H * Math.sin(POUR_ROT), MOUTH_POUR[1] - MOUTH_H * Math.cos(POUR_ROT), GZ];
+
+/* ---------- cuts (hard, on motion) ---------- */
+M.mark(162, 'cut', 'noon wide -> glass close');
+M.mark(228, 'cut', 'glass dusk -> night low angle');
+M.mark(270, 'cut', 'night -> dawn pour frame');
+M.mark(348, 'cut', 'pour -> end card');
+
+/* ---------- camera per shot ---------- */
+const CAM = {
+  hook:  { p: [BX + 0.05, 3.55, 1.75], t: [BX, 2.72, 0] },
+  wide:  { p: [0.15, 2.4, 11.2], t: [0.15, 1.76, 0] },
+  close: { p: [1.2, 0.85, 3.2], t: [0.6, 0.62, 0.3] },
+  night: { p: [BX + 0.42, 0.3, 3.3], t: [BX + 0.04, 1.6, 0] },
+  hero:  { p: [0.05, 1.95, 8.85], t: [0.05, 1.72, 0.25] },
+  heroIn:{ p: [0.085, 1.85, 7.75], t: [0.085, 1.7, 0.25] },
+  end:   { p: [-0.22, 0.8, 17.0], t: [-0.22, 2.35, 0] },
+};
+function camera(t) {
+  let p, tg;
+  if (t < 5.4) { const k = seg(t, 1.4, 2.8, 'softInOut');   // the crane waits for the cap to land: one move at a time
+  p = lerp3(CAM.hook.p, CAM.wide.p, k); tg = lerp3(CAM.hook.t, CAM.wide.t, k); }
+  else if (t < 7.6) { const k = seg(t, 5.4, 7.6); p = lerp3(CAM.close.p, lerp3(CAM.close.p, CAM.close.t, 0.06), k); tg = CAM.close.t; }
+  else if (t < 9.0) { const k = seg(t, 7.6, 9.0); p = lerp3(CAM.night.p, lerp3(CAM.night.p, CAM.night.t, 0.05), k); tg = CAM.night.t; }
+  else if (t < 11.6) { const k = seg(t, 10.15, 11.0, 'softInOut') * 0.9 + 0.1 * seg(t, 11.0, 11.6); p = lerp3(CAM.hero.p, CAM.heroIn.p, k); tg = lerp3(CAM.hero.t, CAM.heroIn.t, k); }
+  else { const k = EZ.glide(seg(t, 11.6, 15)) * 0.5 + 0.5 * seg(t, 11.6, 15); p = lerp3(CAM.end.p, [CAM.end.p[0], CAM.end.p[1] + 0.7, CAM.end.p[2] * 1.22], k); tg = lerp3(CAM.end.t, [CAM.end.t[0], CAM.end.t[1] + 0.3, 0], k); }
+  return { position: p, target: tg, fov: 30 };
+}
+
+/* ---------- copy (DOM; measured by the gates) ---------- */
+M.words('#l1', { at: 10, mech: 'rise', dist: 70, frames: 12, ease: 'softLand' });
+M.words('#l2', { at: 18, mech: 'rise', dist: 70, gaps: [5], frames: 12, ease: 'softLand' });
+M.exit('#l1', { at: 96, frames: 14, ease: 'softLand', to: { y: -90, opacity: 0 }, fadeFrames: 10, hide: true });   // lifts and dissolves, easing to rest (no dead stop)
+M.exit('#l2', { at: 99, frames: 14, ease: 'softLand', to: { y: -90, opacity: 0 }, fadeFrames: 10, hide: true });
+M.words('#name', { at: 375, mech: 'rise', dist: 70, frames: 12, ease: 'softLand' });
+M.enter('#url', { at: 393, frames: 12, ease: 'softLand', from: { y: 36 } });
+M.drift('#name', { prop: 'scale', from: 1, to: 1.025, start: 390, end: 450 });   // K6: the end card breathes
+M.drift('#url', { prop: 'scale', from: 1, to: 1.025, start: 405, end: 450 });
+M.drift('#name', { prop: 'y', from: 0, to: -22, start: 384, end: 450 });   // r1 fix 5: the card itself drifts up as the camera recedes
+M.drift('#url', { prop: 'y', from: 0, to: -22, start: 402, end: 450 });
+
+/* ---------- 3D world ---------- */
+let W = {};
+const hero = M.hero3d('#gl', {
+  envMap: 'room', envIntensity: 0.5, toneMapping: 'neutral',
+  key: { position: [-8, 3, -4], intensity: 2.6, color: '#fff1dc' },
+  rim: { position: [6, 7, -6], intensity: 0, color: '#9fb8ff' },
+  ground: { y: -0.6, opacity: 0.0 },
+  camera: { fov: 30, position: CAM.wide.p, target: CAM.wide.t },
+  build: async (THREE, scene, cam, ctx) => {
+    await document.fonts.load('560 150px Inter');
+    const R = mulberry(11); cam.far = 3000;
+    const kl = ctx.keyLight; Object.assign(kl.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 90 });
+    kl.shadow.camera.updateProjectionMatrix(); kl.shadow.mapSize.set(2048, 2048); kl.shadow.radius = 4; kl.shadow.bias = -0.0004; kl.shadow.normalBias = 0.02;
+    const add = (o, cast = true, recv = true) => { o.traverse(m => { if (m.isMesh) { m.castShadow = cast; m.receiveShadow = recv; } }); scene.add(o); return o; };
+    const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const tx = new THREE.CanvasTexture(c); if (srgb) tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx; };
+
+    // driftwood grain
+    const wood = (g, w, h, base, seed) => { const r = mulberry(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { const y0 = r() * h, amp = 2 + r() * 9, fq = 0.002 + r() * 0.006, ph = r() * 6.28, dark = r() < 0.55;
+        g.strokeStyle = dark ? `rgba(92,80,66,${0.05 + r() * 0.2})` : `rgba(255,251,243,${0.06 + r() * 0.16})`; g.lineWidth = 0.6 + r() * 2.4; g.beginPath();
+        for (let x = 0; x <= w; x += 12) { const y = y0 + Math.sin(x * fq + ph) * amp + Math.sin(x * fq * 3.3 + ph * 2) * amp * 0.25; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      for (let i = 0; i < 16; i++) { const x0 = r() * w, y0 = r() * h, len = 60 + r() * 260; g.strokeStyle = `rgba(60,50,40,${0.25 + r() * 0.3})`; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + len, y0 + (r() - 0.5) * 6); g.stroke(); }
+      for (let i = 0; i < 3; i++) { const cx = r() * w, cy = r() * h; for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(80,66,52,${0.12 + k * 0.03})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy, 30 - k * 3.6, 9 - k, 0, 0, 6.28); g.stroke(); } } };
+    const plankMap = canvasTex(2048, 768, (g, w, h) => wood(g, w, h, '#cec5b5', 21));
+    const plankBump = canvasTex(2048, 768, (g, w, h) => wood(g, w, h, '#888', 21), false);
+    const plank = add(new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.32, 3.4), new THREE.MeshStandardMaterial({ map: plankMap, bumpMap: plankBump, bumpScale: 1.2, roughness: 0.92, color: '#ffffff' })));
+    plank.position.set(0.1, -0.16, 0.25); plank.rotation.y = 0.04;
+
+    const sandTex = canvasTex(1024, 1024, (g, w, h) => { const r = mulberry(5); g.fillStyle = '#d6c8ae'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const v = r(); g.fillStyle = v < 0.5 ? `rgba(120,100,76,${0.12 * r()})` : `rgba(255,248,232,${0.16 * r()})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); } });
+    sandTex.wrapS = sandTex.wrapT = THREE.RepeatWrapping; sandTex.repeat.set(30, 30);
+    const sand = add(new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1, color: '#ffffff' })), false, true);
+    sand.rotation.x = -Math.PI / 2; sand.position.set(0, -0.32, 30);
+    const sea = add(new THREE.Mesh(new THREE.PlaneGeometry(900, 400), new THREE.MeshStandardMaterial({ color: '#7f9fb4', roughness: 0.3, metalness: 0.0 })), false, false);
+    sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.36, -230);
+    const shore = add(new THREE.Mesh(new THREE.PlaneGeometry(900, 3), new THREE.MeshStandardMaterial({ color: '#eef0ea', roughness: 0.6 })), false, false);
+    shore.rotation.x = -Math.PI / 2; shore.position.set(0, -0.34, -30.5);
+    scene.fog = new THREE.Fog('#f4f1e8', 8, 120);
+
+    // sky dome (no fog, no shadows)
+    const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color('#ffd9a8') }, uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+        uMoonDir: { value: new THREE.Vector3(0.16, 0.5, -1).normalize() }, uSunAmt: { value: 1 }, uGlow: { value: 1 }, uMoonAmt: { value: 0 }, uExp: { value: 1 } },
+      vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 uTop, uHor, uSunCol, uSunDir, uMoonDir; uniform float uSunAmt, uGlow, uMoonAmt, uExp; varying vec3 vDir;
+        void main(){ vec3 d = normalize(vDir); float h = clamp(d.y, 0.0, 1.0);
+          vec3 col = mix(uHor, uTop, pow(h, 0.42));
+          float s = max(dot(d, uSunDir), 0.0);
+          col += uSunCol * (pow(s, 6.0) * 0.30 + pow(s, 48.0) * 0.55) * uGlow;
+          col += uSunCol * smoothstep(0.99935, 0.99955, s) * uSunAmt * 1.6;
+          float m = max(dot(d, uMoonDir), 0.0); col += vec3(0.86, 0.9, 1.0) * smoothstep(0.99975, 0.99982, m) * uMoonAmt;
+          col += vec3(0.5, 0.6, 0.8) * pow(m, 30.0) * 0.12 * uMoonAmt;
+          gl_FragColor = vec4(col * uExp, 1.0);
+          #include <colorspace_fragment>
+        }` });
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), skyMat); sky.renderOrder = -10; scene.add(sky);
+    const starPos = []; const rs = mulberry(3); for (let i = 0; i < 420; i++) { const a = rs() * 6.283, y = 0.04 + rs() * 0.96, r = Math.sqrt(1 - y * y); starPos.push(Math.cos(a) * r * 850, y * 850, Math.sin(a) * r * 850); }
+    const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0, color: '#ffffff', fog: false, depthWrite: false })); scene.add(stars);
+    const hemi = new THREE.HemisphereLight('#bcd8f0', '#c9b796', 0.8); scene.add(hemi);
+
+    // bottle: navy powder coat, steel ring, driftwood cap
+    const prof = [[0, 0], [0.3, 0], [0.33, 0.012], [0.342, 0.05], [0.345, 0.12]];
+    for (let i = 1; i <= 24; i++) prof.push([0.345, 0.12 + i * (1.68 / 24)]);
+    prof.push([0.338, 1.88], [0.315, 1.96], [0.285, 2.02], [0.262, 2.06], [0.255, 2.09], [0.255, MOUTH_H], [0.232, MOUTH_H + 0.008], [0.205, MOUTH_H]);
+    const bottleRoot = new THREE.Group();
+    const bodyMat = new THREE.MeshPhysicalMaterial({ color: '#1f3346', roughness: 0.52, metalness: 0.25, clearcoat: 0.25, clearcoatRoughness: 0.45 });
+    const body = new THREE.Mesh(new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 96), bodyMat); bottleRoot.add(body);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.5, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#0d151d', roughness: 0.6, side: THREE.BackSide }));
+    inner.position.y = MOUTH_H - 0.25; bottleRoot.add(inner);
+    const innerFloor = new THREE.Mesh(new THREE.CircleGeometry(0.205, 40), new THREE.MeshStandardMaterial({ color: '#0a1118', roughness: 0.7 })); innerFloor.rotation.x = -Math.PI / 2; innerFloor.position.y = MOUTH_H - 0.48; bottleRoot.add(innerFloor);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.266, 0.266, 0.05, 64), new THREE.MeshStandardMaterial({ color: '#c9ccd0', roughness: 0.28, metalness: 1 }));
+    ring.position.y = 2.045; bottleRoot.add(ring);
+    const labelTex = canvasTex(640, 1340, (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2); g.fillStyle = '#ede6d8';
+      g.font = '560 156px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Driftwood', 0, 6); g.restore(); });
+    const label = new THREE.Mesh(new THREE.CylinderGeometry(0.3462, 0.3462, 1.34, 64, 1, true, -0.92, 1.84),
+      new THREE.MeshPhysicalMaterial({ map: labelTex, transparent: true, alphaTest: 0.4, roughness: 0.6, metalness: 0.0 }));
+    label.position.y = 0.98; bottleRoot.add(label);
+    add(bottleRoot);
+    const capMap = canvasTex(1024, 256, (g, w, h) => wood(g, w, h, '#d3c6ad', 44));
+    const capProf = [[0, 0], [0.252, 0], [0.268, 0.012], [0.272, 0.03], [0.272, 0.25], [0.264, 0.272], [0.24, 0.282], [0, 0.285]];
+    const cap = add(new THREE.Mesh(new THREE.LatheGeometry(capProf.map(p => new THREE.Vector2(p[0], p[1])), 64), new THREE.MeshStandardMaterial({ map: capMap, roughness: 0.85 })));
+
+    // the plain glass, its water and ice
+    const gProf = [[0, 0], [0.33, 0], [0.35, 0.015], [0.372, 1.0], [0.356, 1.004], [0.336, 0.095], [0, 0.095]];
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.06, transparent: true, opacity: 0.1, depthWrite: false, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 2, side: THREE.DoubleSide });
+    const glass = add(new THREE.Mesh(new THREE.LatheGeometry(gProf.map(p => new THREE.Vector2(p[0], p[1])), 72), glassMat), true, true);
+    glass.position.set(GX, 0, GZ); glass.renderOrder = 5;
+    const rim = add(new THREE.Mesh(new THREE.TorusGeometry(0.364, 0.009, 8, 72), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.08, transparent: true, opacity: 0.55, clearcoat: 1, envMapIntensity: 3 })), false, false); rim.rotation.x = Math.PI / 2; rim.position.set(GX, 1.0, GZ);
+    const waterGeo = new THREE.CylinderGeometry(0.333, 0.326, 1, 56); waterGeo.translate(0, 0.5, 0);
+    const waterMat = new THREE.MeshPhysicalMaterial({ color: '#8fb3c2', roughness: 0.04, transparent: true, opacity: 0.12, depthWrite: false, clearcoat: 1, envMapIntensity: 1.2 });
+    const water = add(new THREE.Mesh(waterGeo, waterMat), false, true); water.position.set(GX, 0.096, GZ); water.renderOrder = 4;
+    const iceTex = canvasTex(256, 256, (g, w, h) => { const r = mulberry(31); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, 0, w, h);
+      const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.55); gr.addColorStop(0, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0.05)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(255,255,255,${0.2 + r() * 0.5})`; g.lineWidth = 0.6 + r() * 1.4; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 90, y + (r() - 0.5) * 90); g.stroke(); }
+      for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.5})`; g.beginPath(); g.arc(r() * w, r() * h, 0.6 + r() * 2.2, 0, 6.28); g.fill(); } });
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: '#dff3ff', map: iceTex, alphaMap: iceTex, transparent: true, opacity: 0.92, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04,
+      envMapIntensity: 2.4, emissive: '#a8e6ff', emissiveIntensity: 0.18, depthWrite: true });
+    const iceMatOld = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.08, transmission: 1, thickness: 0.35, ior: 1.31, attenuationColor: new THREE.Color('#5cc4ee'), attenuationDistance: 0.45, emissive: '#a8e6ff', emissiveIntensity: 0.1, clearcoat: 1, specularIntensity: 1 });
+    const { RoundedBoxGeometry } = await import(new URL('./runtime/hero3d/vendor/addons/geometries/RoundedBoxGeometry.js', location.href).href);
+    const cubeGeo = new RoundedBoxGeometry(0.24, 0.24, 0.24, 3, 0.028);
+    const mkCube = (mat = iceMat) => { const c = add(new THREE.Mesh(cubeGeo, mat), true, false); c.renderOrder = 3; return c; };
+    const oldIce = [mkCube(), mkCube(), mkCube()], newIce = [mkCube(), mkCube(), mkCube()], hookIce = [mkCube(), mkCube(), mkCube()];
+
+    // condensation beads (sweat) on the glass
+    const NB = 150, beadMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0.6, thickness: 0.02, ior: 1.33, transparent: true, opacity: 0.9 });
+    const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), beadMat, NB); beads.castShadow = false; scene.add(beads);
+    const rb = mulberry(9), beadData = Array.from({ length: NB }, () => ({ a: (rb() - 0.5) * 3.4, h: 0.12 + rb() * 0.84, s: 0.007 + rb() * rb() * 0.02, ta: 2.9 + rb() * 1.6, slide: rb() < 0.35 ? 0.15 + rb() * 0.45 : 0, ts: 4.2 + rb() * 2.2 }));
+
+    // frost sleeve (hero) and the pour stream
+    const frostTex = canvasTex(1024, 1024, (g, w, h) => { const r = mulberry(17); g.clearRect(0, 0, w, h);
+      for (let i = 0; i < 90000; i++) { const y = r() * h; g.fillStyle = `rgba(255,255,255,${(0.35 + 0.65 * r()) * (0.55 + 0.45 * (y / h))})`; g.fillRect(r() * w, y, 1 + r() * 3, 1 + r() * 3); }
+      for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, a = r() * 6.28; g.strokeStyle = `rgba(255,255,255,${0.5 + r() * 0.5})`; g.lineWidth = 1 + r() * 1.5; for (let k = 0; k < 3; k++) { const b = a + k * 2.09; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * (6 + r() * 14), y + Math.sin(b) * (6 + r() * 14)); g.stroke(); } }
+      const top = g.createLinearGradient(0, 0, 0, 60); top.addColorStop(0, 'rgba(255,255,255,0)'); top.addColorStop(1, 'rgba(255,255,255,0)'); });
+    const frostGeo = new THREE.CylinderGeometry(0.375, 0.354, 0.9, 64, 1, true); frostGeo.translate(0, 0.45, 0);
+    const frost = add(new THREE.Mesh(frostGeo, new THREE.MeshStandardMaterial({ color: '#e6f7ff', map: frostTex, alphaMap: frostTex, transparent: true, opacity: 1.0, roughness: 0.8, depthWrite: false, emissive: '#a8e6ff', emissiveIntensity: 0.12 })), false, false);
+    frost.position.set(GX, 0.03, GZ); frost.renderOrder = 6;
+    // cold vapour curling off the refilled glass (hero hold, end card)
+    const vapTex = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(64, 64, 2, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const vapour = Array.from({ length: 7 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: vapTex, transparent: true, depthWrite: false, opacity: 0, color: '#eaf8ff' })); sp.renderOrder = 7; scene.add(sp); return sp; });
+    const streamCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(...MOUTH_POUR), new THREE.Vector3(GX + 0.01, 1.3, GZ), new THREE.Vector3(GX + 0.04, 1.12, GZ), new THREE.Vector3(GX + 0.05, 0.92, GZ), new THREE.Vector3(GX + 0.05, 0.74, GZ)]);
+    const streamGeo = new THREE.TubeGeometry(streamCurve, 48, 0.021, 12, false);
+    const stream = add(new THREE.Mesh(streamGeo, new THREE.MeshPhysicalMaterial({ color: '#f2fbff', roughness: 0.02, transparent: true, opacity: 0.42, depthWrite: false, clearcoat: 1, envMapIntensity: 3.5, emissive: '#a8e6ff', emissiveIntensity: 0.08 })), false, false); stream.renderOrder = 6;
+    W = { THREE, vapour, plank, sand, sea, sky, skyMat, stars, hemi, bottleRoot, cap, capMat: cap.material, glass, water, oldIce, newIce, hookIce, beads, beadData, frost, stream, streamGeo, scene };
+    return {};
+  },
+  state: (t, objs, ctx) => world(t, ctx),
+});
+
+/* colour helpers */
+const _c = {};
+function col(hex) { return _c[hex] || (_c[hex] = new (W.THREE.Color)(hex)); }
+function skyAt(tau) { let i = 0; while (i < SKY.length - 2 && tau > SKY[i + 1][0]) i++; const a = SKY[i], b = SKY[i + 1], k = clamp((tau - a[0]) / (b[0] - a[0]));
+  return [col(a[1]).clone().lerp(col(b[1]), k), col(a[2]).clone().lerp(col(b[2]), k)]; }
+function sunDir(tau) { const h = ((tau % 24) + 24) % 24, ph = Math.PI * (h - 5.6) / 13.4; const v = [-Math.cos(ph), 0.95 * Math.sin(ph), -0.5]; const l = Math.hypot(...v); return v.map(x => x / l); }
+
+/* ---------- the world as a pure function of t ---------- */
+function world(t, ctx) {
+  const { THREE } = W; const f = t * FPS;
+  const tau = TAU(t), sd = sunDir(tau), elev = sd[1];
+  // dusk and dawn light ramp on the film clock (1.2 s and 0.9 s), so no cut or frame carries a luma cliff
+  const dayK = t < 9 ? 1 - sstep(6.0, 7.2, t) : sstep(9.9, 10.4, t);
+  const sunUp = sstep(-0.02, 0.14, elev) * dayK, night = 1 - sstep(-0.12, 0.04, elev);
+  const [top, hor] = skyAt(tau);
+  W.skyMat.uniforms.uTop.value.copy(top); W.skyMat.uniforms.uHor.value.copy(hor);
+  W.skyMat.uniforms.uSunDir.value.set(...sd); W.skyMat.uniforms.uSunAmt.value = sunUp; W.skyMat.uniforms.uGlow.value = 0.4 + 0.8 * sunUp;
+  W.skyMat.uniforms.uMoonAmt.value = night; W.stars.material.opacity = night * 0.9;
+  W.scene.fog.color.copy(hor);
+  W.hemi.color.copy(top); W.hemi.groundColor.set('#c2ad8a'); W.hemi.intensity = 0.18 + 0.42 * sunUp;
+  const warm = 1 - sstep(0.05, 0.5, elev); ctx.keyLight.color.set('#fff3e2').lerp(col('#ffad70'), warm);
+
+  // light events: noon whiteout (heat), cold flash on the first pour clink
+  const noon = Math.exp(-Math.pow((tau - 12.6) / 1.6, 2));
+  const flash = t > 10.38 ? Math.exp(-(t - 10.38) / 0.22) * sstep(10.36, 10.39, t) : 0;
+  const exposure = 1 + 0.12 * noon + 0.9 * flash + 0.12 * seg(t, 12.0, 15.0);   // the new day keeps brightening under the end card
+  W.skyMat.uniforms.uExp.value = 1 + 0.1 * noon + 0.4 * flash;
+  if (flash > 0.001) W.hemi.color.lerp(col('#a8e6ff'), 0.7 * flash);
+
+  // heat haze (DOM filter on the canvas), only while it is hot
+  const haze = noon * sstep(3.6, 4.4, t) * (1 - sstep(6.2, 6.7, t));
+  const gl = document.getElementById('gl');
+  gl.style.filter = haze > 0.02 ? 'url(#haze)' : 'none';
+  document.getElementById('hzD').setAttribute('scale', (haze * 10).toFixed(2));
+  document.getElementById('hzO').setAttribute('dy', (-t * 60).toFixed(1));
+
+  // bottle + cap
+  let bp = [BX, 0, BZ], br = 0, capP = [BX, MOUTH_H - 0.02, BZ], capR = [0, 0, 0], capOn = true;
+  // hook: cap drops and twists on (0.9-1.5 s)
+  if (t < 1.5) { const k = seg(t, 0.85, 1.35, 'softLand'); capP = [BX, lerp(MOUTH_H + 1.3, MOUTH_H - 0.02, k), BZ]; /* starts just above the frame edge */ capR = [0, lerp(-4.7, 0, seg(t, 0.85, 1.5, 'softLand')), 0]; }
+  // hero: cap twists off (9.25-9.45 s), is tossed left in one parabola clear of the bottle (9.45-9.88 s), lands and bounces twice (r1 fix 1)
+  const CAP_REST = [BX - 0.55, 0.27, BZ + 0.9];
+  if (t >= 9.25 && t < 11.6) { const k1 = seg(t, 9.25, 9.45, 'softLand'), k2 = seg(t, 9.45, 9.88);
+    const a = [BX, MOUTH_H - 0.02 + 0.32 * k1, BZ];
+    const b1 = seg(t, 9.88, 10.0), b2 = seg(t, 10.0, 10.08), hop = 0.07 * 4 * b1 * (1 - b1) + 0.02 * 4 * b2 * (1 - b2), slide = seg(t, 9.88, 10.1, 'softLand');
+    capP = [lerp(a[0], CAP_REST[0], k2) - 0.05 * slide, lerp(a[1], CAP_REST[1], k2) + 4 * k2 * (1 - k2) * 0.45 + hop, lerp(a[2], CAP_REST[2], k2)];
+    capR = [lerp(0, Math.PI / 2, EZ.softInOut(k2)), -5.2 * k1 - 1.2 * k2 - 0.25 * slide, lerp(0, 0.4, k2) + 0.1 * slide]; }
+  if (t >= 11.6) { capP = [CAP_REST[0] - 0.05, CAP_REST[1], CAP_REST[2]]; capR = [Math.PI / 2, -6.65, 0.5]; }   // the cap stays where it landed
+  // hero: the bottle turns about its own centre (PIV up the body) while the centre travels one arc up and over the glass
+  const CEN0 = [BX, PIV, BZ], CEN2 = [BOTTLE_POUR[0] - PIV * Math.sin(POUR_ROT), BOTTLE_POUR[1] + PIV * Math.cos(POUR_ROT), GZ], CEN1 = [BX - 0.05, 2.55, (BZ + GZ) / 2];
+  const pose = (sk, r) => { const c = [0, 1, 2].map(j => (1 - sk) * (1 - sk) * CEN0[j] + 2 * (1 - sk) * sk * CEN1[j] + sk * sk * CEN2[j]);
+    return [[c[0] + PIV * Math.sin(r), c[1] - PIV * Math.cos(r), c[2]], r]; };
+  let bs = 1;
+  const LEAN = 0.1, OS = 0.14;   // anticipation lean-back (rad, away from the glass) and the pour's overshoot past -149 deg
+  // anticipation 9.58-9.74 s: the bottle leans back on its base and squats (r1 fix 2)
+  if (t >= 9.58 && t < 9.74) { const u = seg(t, 9.58, 9.74); br = LEAN * EZ.softInOut(u); bs = 1 - 0.035 * Math.sin(Math.PI * u); }
+  if (t >= 9.74 && t < 11.6) {
+    const m = EZ.softInOut(seg(t, 9.74, 10.26)), sk0 = EZ.softInOut(seg(t, 9.74, 10.24));
+    let r = lerp(LEAN, POUR_ROT - OS, m);
+    if (t >= 10.26) r = POUR_ROT - OS * (1 - seg(t, 10.26, 10.56, 'softLand'));              // overshoot settles back to -149 deg (r1 fix 3)
+    if (t >= 10.56) r += 0.026 * Math.sin(2 * Math.PI * (t - 10.56) / 0.64) * (1 - seg(t, 10.56, 11.2));   // +-1.5 deg sway while it pours
+    const back = seg(t, 11.35, 11.6, 'gentleIn');                                              // 11.2-11.35 s: a held beat before the return
+    [bp, br] = pose(sk0 * (1 - 0.4 * back), r * (1 - 0.4 * back));
+    const fix = 1 - sstep(9.74, 9.95, t); bp = [bp[0] - fix * PIV * Math.sin(LEAN), bp[1] - fix * PIV * (1 - Math.cos(LEAN)), bp[2]];   // hand-over from the base pivot to the centre pivot
+  }
+  // end shot: the bottle rights itself (11.6-12.0 s), lands still moving and rocks once on its base (r1 fix 4 remnant)
+  if (t >= 11.6 && t < 12.0) { const u = seg(t, 11.6, 12.0), m2 = u * (1.35 - 0.35 * u); [bp, br] = pose(0.6 * (1 - m2), POUR_ROT * 0.6 * (1 - m2)); }
+  if (t >= 12.0) { const v = seg(t, 12.0, 12.3); bp = [BX, 0, BZ]; br = 0.05 * Math.sin(Math.PI * v) * (1 - 0.5 * v); }
+  const MOUTH_NOW = [bp[0] - MOUTH_H * bs * Math.sin(br), bp[1] + MOUTH_H * bs * Math.cos(br), bp[2]];
+  W.bottleRoot.position.set(...bp); W.bottleRoot.rotation.set(0, 0, br); W.bottleRoot.scale.set(1, bs, 1);
+  W.cap.position.set(...capP); W.cap.rotation.set(...capR);
+
+  // hook ice falls into the open bottle (frame 0 mid-fall), hidden once inside
+  W.hookIce.forEach((c, i) => { const t0 = -0.35 + i * 0.15, k = seg(t, t0, t0 + 0.75, 'gentleIn'); const y = lerp(MOUTH_H + 2.6, MOUTH_H - 0.4, k);
+    c.position.set(BX + (i - 1) * 0.03, y, BZ + (i - 1) * 0.02); c.rotation.set(0.4 + i + t * 2.0, 0.7 * i + t * 1.4, 0.2 * i); c.visible = t < 0.9 && y > MOUTH_H - 0.35; c.scale.setScalar(0.82); });
+
+  // the plain glass: ice melts through the day, water rises, the pour refills it
+  const melt = sstep(11.5, 19.0, tau);   // the glass's ice melts on screen in the afternoon close-up (r1: the contrast is the idea)
+  const pourFill = seg(t, 10.32, 11.15, 'softInOut');
+  const level = 0.5 + 0.12 * melt + 0.2 * (t >= 9 ? pourFill : 0);
+  W.water.scale.set(1, level, 1);
+  const waterTop = 0.096 + level;
+  W.oldIce.forEach((c, i) => { const s = Math.max(0, 1 - melt * (1.05 + i * 0.08)); c.visible = s > 0.02 && t < 9; c.scale.setScalar(Math.max(s, 0.001));
+    c.position.set(GX + [-0.12, 0.1, 0.02][i], waterTop - 0.06 * s - 0.02, GZ + [0.05, 0.08, -0.11][i]); c.rotation.set(0.3 + i, 0.8 * i + 0.2, 0.15 * i); });
+  W.newIce.forEach((c, i) => { const t0 = 10.26 + i * 0.15, tl = t0 + 0.12, k = seg(t, t0, tl, 'gentleIn');
+    const from = [MOUTH_NOW[0] + 0.03, MOUTH_NOW[1] - 0.08, GZ], to = [GX + [-0.1, 0.11, 0.0][i], waterTop - 0.07, GZ + [0.06, 0.02, -0.1][i]];
+    const p = lerp3(from, to, k); const bob = t > tl ? 0.03 * Math.exp(-(t - tl) * 4) * Math.sin((t - tl) * 18) : 0;
+    c.position.set(p[0], p[1] + bob, p[2]); c.rotation.set(1.1 * i + 3 * k, 0.6 + i, 0.4 * k); c.scale.setScalar(1.22); c.visible = t >= t0 && t < 11.6 || t >= 11.6; });
+
+  // sweat beads: appear in the morning heat, run down, dry by night; none after the pour
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
+  W.beadData.forEach((b, i) => { let s = b.s * sstep(b.ta, b.ta + 0.5, t) * (1 - sstep(6.6, 7.4, t)); if (t > 9) s = 0;
+    const h = Math.max(0.1, b.h - b.slide * sstep(b.ts, b.ts + 1.2, t)); const r = 0.35 + 0.022 * h + s * 0.6;
+    ps.set(GX + Math.sin(b.a) * r, h, GZ + Math.cos(b.a) * r); sc.set(s, s * 1.25, s * 0.6); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.a);
+    m4.compose(ps, q, sc); W.beads.setMatrixAt(i, m4); });
+  W.beads.instanceMatrix.needsUpdate = true;
+
+  // frost climbs the glass on the first clink; stream pours 10.25-11.2
+  W.frost.scale.set(1, Math.max(0.001, 0.62 * seg(t, 10.38, 10.88, 'softLand')), 1); W.frost.visible = t >= 10.38;
+  const nIdx = W.streamGeo.index.count, segs = 48, per = nIdx / segs;
+  const a0 = Math.round(seg(t, 11.0, 11.3, 'gentleIn') * segs), a1 = Math.round(seg(t, 10.25, 10.38, 'softLand') * segs);
+  W.stream.visible = t >= 10.25 && t < 11.3 && a1 > a0; W.stream.position.set(MOUTH_NOW[0] - MOUTH_POUR[0], MOUTH_NOW[1] - MOUTH_POUR[1], 0);   // the stream follows the mouth through the overshoot and sway W.streamGeo.setDrawRange(a0 * per, Math.max(0, a1 - a0) * per);
+
+  // vapour: from the first clink, curls up out of the glass and keeps drifting through the end card
+  W.vapour.forEach((sp, i) => { const t0 = 10.45 + i * 0.22, per = 1.9; let a = 0, y = 1.02, x = GX, sz = 0.2;
+    if (t >= t0) { const u = ((t - t0) % per) / per, cyc = Math.floor((t - t0) / per); a = Math.sin(Math.PI * u) * 0.32 * (cyc < 3 ? 1 : 0.7);
+      y = 1.0 + u * 0.75; x = GX + Math.sin(u * 3 + i * 1.7) * 0.09 * (0.5 + u); sz = 0.18 + u * 0.38; }
+    sp.material.opacity = a; sp.position.set(x, y, GZ + 0.05 * Math.sin(i)); sp.scale.set(sz, sz, 1); sp.visible = a > 0.005; });
+
+  // the key is the sun by day and the moon by night (it swaps only while dark, so no jump is visible)
+  const moonD = [0.3, 0.5, -0.8];
+  const key = (elev > -0.02 ? sd : moonD).map(x => x * 30);
+  if (elev <= -0.02) ctx.keyLight.color.set('#9db6ff');
+  const keyI = elev > -0.02 ? 3.4 * sunUp : 1.1 * night * (1 - sstep(-0.2, -0.02, elev));   // the moon fades in from zero, so the swap never pops
+  return { camera: camera(t), keyPosition: key, keyIntensity: keyI, rimPosition: [-12, 9, 14], rimIntensity: 0.5 * night, exposure, envIntensity: 0.12 + 0.33 * sunUp };
+}
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 12 }); });
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+{
+ "film": "..\\film\\index.html",
+ "size": {
+  "width": 1080,
+  "height": 1920
+ },
+ "fps": 30,
+ "cuts": {
+  "source": "page",
+  "t": [
+   5.4,
+   7.6,
+   11.6
+  ]
+ },
+ "boards": [
+  {
+   "n": 1,
+   "t0": 0,
+   "t1": 2.8,
+   "pose": 1.8,
+   "role": "hook",
+   "imp": "2",
+   "buys": "…sees ice go into this bottle at sunrise and reads the promise",
+   "picture": "macro, high angle: the open bottle mouth fills the lower half (0.9 W), three ice cubes already falling through a peach dawn sky into it; driftwood cap drops and twists shut; camera cranes up and back until the whole set (bottle, glass of ice, plank, sea) sits in frame",
+   "motion": "cubes fall (gentleIn, 10 f each, 3 f stagger) · cap twist 270° softLand 12 f · crane pull-back 1.2-2.8 s glide (camera z 2.2 → 7.5, pitch -60° → -14°) · sun clears the horizon",
+   "copy": "\"Cold all day.\" (two lines, words rise 5 f apart from 0.9 s)",
+   "sound": "surf bed; ice clink 0.35 s; cap thread tick 1.2 s",
+   "note": "3D: ice fell into the open bottle at 0-0.6 s and the cap twisted on (before this pose); camera cranes back to the set",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       539.9921875,
+       377
+      ],
+      [
+       539.9921875,
+       307
+      ],
+      [
+       539.9921875,
+       307
+      ]
+     ],
+     "label": "Cold",
+     "enters": true,
+     "exits": false
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       510.9765625,
+       626
+      ],
+      [
+       510.9765625,
+       556
+      ],
+      [
+       510.9765625,
+       556
+      ]
+     ],
+     "label": "2× all",
+     "enters": true,
+     "exits": false
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       540,
+       1820
+      ],
+      [
+       540,
+       1300
+      ]
+     ],
+     "label": "crane PULL",
+     "intent": true
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "t0": 2.8,
+   "t1": 5.4,
+   "pose": 4.6,
+   "role": "proof",
+   "imp": "1",
+   "buys": "…watches a whole morning pass: the shadow swings and shortens, the plain glass sweats and its ice shrinks",
+   "picture": "wide 3/4 view, locked: sun climbs to the top of frame, the bottle's shadow swings from long-right to a short pool under it; the glass beside it beads with sweat, its cubes shrink to half; sky bleaches white, heat haze ripples the sea",
+   "motion": "sun arc softInOut · shadow sweep 110° · copy exits up 3.2 s (accelExit 10 f) · exposure 1.0 → 1.25",
+   "copy": "none",
+   "sound": "kalimba ostinato enters on 2.8 s; heat shimmer rises",
+   "note": "3D: sun climbs; the bottle's shadow swings from long-right to a pool under it; glass sweats, its ice shrinks",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       540,
+       431.5
+      ],
+      [
+       540,
+       291.5
+      ],
+      [
+       540,
+       291.5
+      ]
+     ],
+     "label": "2× #l1",
+     "enters": false,
+     "exits": true
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       1000,
+       1560
+      ],
+      [
+       470,
+       1470
+      ]
+     ],
+     "label": "shadow sweeps",
+     "intent": true
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       80,
+       560
+      ],
+      [
+       540,
+       80
+      ]
+     ],
+     "label": "sun climbs",
+     "intent": true
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "t0": 5.4,
+   "t1": 7.6,
+   "pose": 6.9,
+   "role": "proof",
+   "imp": "2",
+   "buys": "…sees what heat does to an ordinary drink by afternoon",
+   "picture": "low close angle on the glass (0.55 W): last sliver of ice gone, water still; beads run down; behind it the dark bottle with the long shadow swinging across the plank toward the camera; sky turns amber",
+   "motion": "slow push 1.00 → 1.06 · shadow sweeps 70° fast · beads slide (gentleIn) · sun sets right",
+   "copy": "none",
+   "sound": "ostinato thins; a warm low drone",
+   "note": "3D: close on the plain glass alone; beads run down; the last ice is gone; light turns amber; its shadow swings",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       640,
+       1000
+      ],
+      [
+       640,
+       1560
+      ]
+     ],
+     "label": "sweat runs",
+     "intent": true
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "t0": 7.6,
+   "t1": 9,
+   "pose": 8.6,
+   "role": "turn",
+   "imp": "1",
+   "buys": "…feels a full night pass in a held breath: the ice inside has had 20 hours",
+   "picture": "wide, dusk into night: sky goes deep blue, stars, moonlight from the right draws a faint second shadow; the set is still",
+   "motion": "camera drift 1 px/f · moon key 0 → 0.6 · designed breath 8.2-9.0 s",
+   "copy": "none",
+   "sound": "music out; surf only (breath, near-silence)",
+   "note": "3D: night; moonlight from the right; held breath",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       1000,
+       250
+      ],
+      [
+       560,
+       700
+      ]
+     ],
+     "label": "moonlight",
+     "intent": true
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "t0": 9,
+   "t1": 11.6,
+   "pose": 10.9,
+   "role": "proof (hero)",
+   "imp": "3",
+   "buys": "…sees ice from yesterday's sunrise pour out still sharp and still clinking: cold all day, proved",
+   "picture": "next dawn: the cap twists off and lifts; the bottle rises and tips in one continuous arc to -117° over the glass; a clear stream and three sharp cubes drop into the warm glass; frost climbs the glass from its base; a cold-white flash; camera pushes in 1.00 → 1.18",
+   "motion": "anticipation dip 3 f · cap off softLand 10 f · bottle arc 22 f whip→softLand · cubes 3 f stagger · frost 14 f · landed pose held ≥ 0.5 s with vapour + bobbing cubes",
+   "copy": "none",
+   "sound": "silence, then clink ×3 at 10.35/10.50/10.65 s, pour, full chord on 10.35 s",
+   "note": "3D hero: cap off, bottle rises and tips 106 deg in ONE arc; stream + 3 sharp cubes clink into the glass; frost climbs",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       330,
+       1420
+      ],
+      [
+       560,
+       820
+      ]
+     ],
+     "label": "one arc: rise + tip",
+     "intent": true
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "t0": 11.6,
+   "t1": 15,
+   "pose": 14,
+   "role": "cta",
+   "imp": "2",
+   "buys": "…gets the name of the thing that did it",
+   "picture": "pulled-back poster: bottle settles upright (one overshoot), frosted glass of fresh ice beside it, low morning sun; \"Driftwood\" lands where \"Cold all day.\" stood, URL beneath",
+   "motion": "bottle settle snapSettle 14 f · name words rise 5 f apart at 12.0 s · URL 12.5 s · slow recede 1.00 → 0.97 · sun keeps rising",
+   "copy": "\"Driftwood\" / \"driftwood.example\"",
+   "sound": "one soft clink as the name lands (12.0 s); glock note rings; tail to silence",
+   "note": "3D: bottle has swung upright (one overshoot); name lands in the opening line's slot; camera recedes",
+   "cam": "",
+   "cuts": 0,
+   "marks": [
+    {
+     "kind": "path",
+     "pts": [
+      [
+       540,
+       465
+      ],
+      [
+       540,
+       395
+      ],
+      [
+       540,
+       395
+      ]
+     ],
+     "label": "Driftwood",
+     "enters": true,
+     "exits": false
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       640,
+       860
+      ],
+      [
+       430,
+       880
+      ]
+     ],
+     "label": "swings upright",
+     "intent": true
+    }
+   ]
+  }
+ ]
+}

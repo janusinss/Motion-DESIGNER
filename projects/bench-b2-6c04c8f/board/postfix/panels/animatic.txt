@@ -1,0 +1,13 @@
+file 'p01.jpg'
+duration 2.800
+file 'p02.jpg'
+duration 2.600
+file 'p03.jpg'
+duration 2.200
+file 'p04.jpg'
+duration 1.400
+file 'p05.jpg'
+duration 2.600
+file 'p06.jpg'
+duration 3.400
+file 'p06.jpg'

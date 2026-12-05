@@ -1,0 +1,117 @@
+{
+ "beats": {
+  "1": {
+   "pose": 1.8,
+   "note": "3D: ice fell into the open bottle at 0-0.6 s; the cap drops in and twists on (0.85-1.5 s); then the camera cranes back to the set (1.4-2.8 s)",
+   "arrows": [
+    {
+     "from": [
+      540,
+      1820
+     ],
+     "to": [
+      540,
+      1300
+     ],
+     "label": "crane PULL"
+    }
+   ]
+  },
+  "2": {
+   "pose": 4.6,
+   "note": "3D: sun climbs; the bottle's shadow swings from long-right to a pool under it; glass sweats, its ice shrinks",
+   "arrows": [
+    {
+     "from": [
+      1000,
+      1560
+     ],
+     "to": [
+      470,
+      1470
+     ],
+     "label": "shadow sweeps"
+    },
+    {
+     "from": [
+      80,
+      560
+     ],
+     "to": [
+      540,
+      80
+     ],
+     "label": "sun climbs"
+    }
+   ]
+  },
+  "3": {
+   "pose": 6.9,
+   "note": "3D: close on the plain glass alone; the last ice is gone; the sun sets and the light dies (6.0-7.2 s); its sweat dries",
+   "arrows": [
+    {
+     "from": [
+      640,
+      1000
+     ],
+     "to": [
+      640,
+      1560
+     ],
+     "label": "sweat runs"
+    }
+   ]
+  },
+  "4": {
+   "pose": 8.6,
+   "note": "3D: night, low angle on the bottle alone; moon rim light; held breath (music out, surf only)",
+   "arrows": [
+    {
+     "from": [
+      1000,
+      250
+     ],
+     "to": [
+      560,
+      700
+     ],
+     "label": "moonlight"
+    }
+   ]
+  },
+  "5": {
+   "pose": 10.9,
+   "note": "3D hero: cap off at pre-dawn; the bottle turns about its centre to -149 deg in ONE arc; the sun crests on the first clink (10.38 s); stream + 3 sharp cubes; frost climbs",
+   "arrows": [
+    {
+     "from": [
+      370,
+      1150
+     ],
+     "to": [
+      520,
+      470
+     ],
+     "label": "one arc: rise + tip"
+    }
+   ]
+  },
+  "6": {
+   "pose": 14.0,
+   "note": "3D: low-angle wide; the bottle swings back upright and settles; name lands in the opening line's slot, URL under it; camera recedes and rises",
+   "arrows": [
+    {
+     "from": [
+      640,
+      860
+     ],
+     "to": [
+      430,
+      880
+     ],
+     "label": "swings upright"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4 @@
+like.py: sha256 31015b94762c, 10 s: 10.0 s, 4 shots (median 2.267 s), 6 picture changes (median 1.4 s), cuts on a sound 0.5, camera moving 0.833, moves {'front': 1.0, 'symmetric': 0.0, 'back': 0.0, 'linear': 0.0}, text 0.1, blur camera, tempo 117.0
+  wrote projects/bench-b2-6c04c8f/refs/01-flat-vector\like.json and projects/bench-b2-6c04c8f/refs/01-flat-vector\LIKE.md
+like.py: sha256 ad0756c4358e, 10 s: 10.0 s, 1 shots (median 10.0 s), 1 picture changes (median 5.0 s), cuts on a sound None, camera moving 0.748, moves {'front': 1.0, 'symmetric': 0.0, 'back': 0.0, 'linear': 0.0}, text 0.45, blur crisp, tempo 117.0
+  wrote projects/bench-b2-6c04c8f/refs/04-3d-render\like.json and projects/bench-b2-6c04c8f/refs/04-3d-render\LIKE.md

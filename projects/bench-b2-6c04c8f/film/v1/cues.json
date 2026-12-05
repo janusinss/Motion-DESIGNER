@@ -1,0 +1,75 @@
+{
+ "version": 1,
+ "source": "motionmaxxing draft7.mp4.events.json",
+ "fps": 30.0,
+ "duration": 15.0,
+ "cuts": [
+  5.4,
+  7.6,
+  9,
+  11.6
+ ],
+ "hits": [
+  {
+   "t": 0.31,
+   "label": "clink"
+  },
+  {
+   "t": 10.38,
+   "label": "drop"
+  },
+  {
+   "t": 12.5,
+   "label": "logo"
+  }
+ ],
+ "breaths": [
+  [
+   8.2,
+   9.0
+  ]
+ ],
+ "holds": [
+  [
+   13.6,
+   15.0
+  ]
+ ],
+ "beats": [
+  {
+   "t0": 0.0,
+   "t1": 2.8,
+   "role": "hook"
+  },
+  {
+   "t0": 2.8,
+   "t1": 5.4,
+   "role": "proof"
+  },
+  {
+   "t0": 5.4,
+   "t1": 7.6,
+   "role": "proof"
+  },
+  {
+   "t0": 7.6,
+   "t1": 9.0,
+   "role": "turn"
+  },
+  {
+   "t0": 9.0,
+   "t1": 11.6,
+   "role": "proof (hero)"
+  },
+  {
+   "t0": 11.6,
+   "t1": 15.0,
+   "role": "cta"
+  }
+ ],
+ "hero": {
+  "t0": 10.0,
+  "t1": 11.2,
+  "poster": 10.9
+ }
+}
