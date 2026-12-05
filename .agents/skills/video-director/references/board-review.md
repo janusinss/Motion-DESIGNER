@@ -10,7 +10,7 @@ The director sends the review in two parts and never puts the one true thing in 
 The reviewer never opens `BRIEF.md`, `PLAN.md` (beyond the captions on the sheet) or the source.
 
 ## Inputs
-- `board/board.jpg` (the sheet: one panel per beat, yellow arrows = measured moves, dashed arrows = intended moves from `notes.json`).
+- `board/board.jpg` (the sheet: one panel per beat; yellow solid arrows = measured DOM or `window.__motionActors(t)` moves, cyan solid arrows = auto-computed Canvas/WebGL motion vectors between `t` and `t + 0.15 s` when `notes.json` is absent, yellow dashed arrows = manual intended moves from `notes.json`).
 - `board/panels/pNN.jpg` and `pNN_clean.jpg` (full-size panels, with and without arrows) for judging copy size and subjects.
 - `board/board.json` (beat times, pose times, marks per panel, and `cuts`: every cut time read from the page, so a blocking pass shows its cuts before any render).
 - `board/animatic.mp4` (panels held for their beats, cut on beat boundaries, with the score when one exists). It is for the user. A subagent cannot watch video, and the animatic cannot show cuts inside a beat, so judge B3 and B8 from `board.json`: beat lengths, pose times and `cuts.t`.
@@ -34,11 +34,13 @@ Each line gets PASS or FAIL with panel numbers. A FAIL needs a one-line fix.
 | B3 | **Hook.** Panel 1 has a subject. For ads and hype cuts, the hook reads by 1 s in the animatic. | Panel 1 is empty build-up, a lone texture, or a logo with nothing said. |
 | B4 | **Eye path.** Arrows chain across cuts: an exit leads into the next entry, or a reversal is deliberate and visible. | Direction flips with no reason, or the eye has to search each new panel. |
 | B5 | **Contrast between neighbours.** Scale, angle, layout or ground changes beat to beat; each act looks different. | 3 or more consecutive panels with the same layout, scale and direction. |
-| B6 | **Hero is the poster.** The hero panel holds the film's biggest subject, one continuous move arrow, and everything inside an 80 px margin. | Another panel is bigger or clearer, or the hero arrow splits into several moves. |
+| B6 | **Hero is the poster.** The hero panel holds the film's biggest subject, one continuous move arrow, and everything inside an 80 px margin (no prop half-clipped on a frame edge or crossing over the hero silhouette). | Another panel is bigger or clearer, the hero arrow splits into several moves, or a foreground prop clips a frame border / muddies the hero silhouette. |
 | B7 | **Every move earns its beat.** Each arrow serves the beat's "buys" caption. | A panel with 4 or more mark groups (focus overload), or a move that does nothing for its beat. |
 | B8 | **Energy shape.** The cut rate (`board.json` `cuts.t` and beat lengths) follows the planned curve: a designed breath before a drop (C1b), the peak at 55-80 % of runtime. | Even cut rate throughout, or the peak sits outside 55-80 %. |
 | B9 | **End card.** The last panel sits on a clean ground, is built from the film's own material, and reads at thumbnail size. | Busy ground, a stock wordmark, or copy that needs full screen to read. |
-| B10 | **Safe zones (9:16).** Copy stays out of the bottom 20 % and the right-hand UI rail. | Any copy panel breaks the zone. |
+| B10 | **Safe zones (9:16).** Copy stays out of the bottom 20 % and the right-hand UI rail; moving props stay clear of frame edges and headline copy. | Any copy panel breaks the zone, or a non-exiting prop sits half-clipped on a frame edge / crosses headline copy. |
+
+> **Canvas/WebGL pre-render check**: When `board/notes.json` is omitted on 3D/Canvas films, `storyboard.mjs` auto-draws cyan motion vectors (`t → t + 0.15 s`) and camera tags via `visual_motion.py`. Pair the board review with `motion_principles.mjs` (supports `window.__motionActors(t)` telemetry and zero-instrumentation visual fallback) to catch foreground edge-clipping, silhouette collisions, and dead stops before full render.
 
 ## Output
 ```

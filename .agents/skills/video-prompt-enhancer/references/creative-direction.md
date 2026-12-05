@@ -152,6 +152,9 @@ For each act write five words: **Ground** (a real surface: captured UI plate, pa
 | K4 | In chaos scenes, cap the sharp elements at about 7 and stage them on 3 parallax depths (1.0 / 0.6 / 0.3). | On any still from the scene, count ≤ ~7 in-focus elements; everything else is blurred or dimmed. Under a camera move, the three layers travel at 1.0×, 0.6× and 0.3× the speed. |
 | K5 | Show proof as a transformation, not a readout. | The proof beat has a before and an after state on screen, and the change happens in frame. A line of stats, a log or a checklist that only appears fails. |
 | K6 | Keep a static end card alive with real motion: a scale breathe (about 1.00 → 1.02) or a light change. | Diff the first and last frame of the end hold: the mark or the light changes measurably. Grain, noise or flicker alone does not count. |
+| K7 | Inspect 1:1 full-resolution hero crops on every 3D / WebGL / `hero3d` / Blender film before full render. | Zero visible UV seams or stretched caps/wraps, zero rigid rod-like fluid/pour primitives (use layered droplets, tapered ribbons, vapour, or sim), zero plastic/pearl-like condensation beads, zero clipped/cropped on-product brand marks. |
+| K8 | Pass a Pre-Render Weight/Staging Refute Gate before every r1/r2/r3 full render. | Render a 5-frame motion contact strip across every edited beat and run `motion_principles.mjs` + `text_overlap.mjs`: zero `edge_clip` FAILs (moved props clipping frame margins), zero headline overlaps, and intact hero silhouette before spending render + jury time. |
+| K9 | Instrument 3D/Canvas HTML scenes with `window.__motionActors(t)`. | Return `[{ id, x, y, w, h, opacity, role, allowEdgeClip }]` in viewport px (top-left origin) so `motion_principles.mjs`, `text_overlap.mjs`, and `storyboard.mjs` measure exact trajectories, margins, and collisions instead of optical-flow approximations alone. |
 
 ---
 
@@ -173,7 +176,7 @@ A C1 launch film driven by the track, not by VO. Pace comes from **rhythm contra
 - **Cut grid**: run `librosa` on the track first; the picture is cut to it, never the reverse. Cuts land on beats or half-beats, on motion, mid-move. Cut lengths vary: 2-beat proofs in the build, 1-beat in the last bar before the drop, then the longest shot of the film right after the drop. Cutting on every beat for the whole film is exhausting; it is the trap.
 - **Readability under speed**: a line of copy holds ≥ 1.2 s even when the picture cuts under it. The words are the seam that runs across cuts. Fast hook words land 2–4 f apart in `motionmaxxing`; in `cinetic`, lines go whole or in 2–3 chunks (Move 4b).
 - **System**: one blur grammar for the whole film (directional smear on whips, or real shutter blur), 30 fps, 60 fps only for extreme whips/zooms; one accent; one camera language (whip pans or push-ins, not both).
-- **Sound**: a track with an obvious drop; 1–3 hand-placed hits (the turn, the drop, the mark); everything else rides the track. Measure: `critic_scan.py` `cut_audio_sync` ≥ 60 % of cuts within ±0.10 s of an onset, unless a cut is deliberately off-grid (the press-then-cut pattern).
+- **Sound**: a track with an obvious drop; 1–3 hand-placed hits (the turn, the drop, the mark); everything else rides the track. Measure: `critic_scan.py` generates `audio.png` and audio-arc metrics (`dynamic_range_db`, `breath_drop_db`, `hero_impact_db`, `tail_decay_db`, `spectral_balance`, `cut_onset_median_ms`); target `cut_audio_sync` ≥ 60 % of cuts within ±0.10 s of an onset, unless a cut is deliberately off-grid (the press-then-cut pattern).
 - **Stack**: `motionmaxxing` (bespoke HTML/GSAP, `look.py` cut list, `mix.py`) or `cinetic` (Remotion, licensed track) · Openverse CC0 or licensed track + `librosa` beat grid · `motion-design` (`timing-easing-tables.md` for smear/whip timing) · `motion-critic`.
 - **Traps**: 40 cuts of equal length; text that flashes under 0.5 s; a flash/strobe transition instead of a carried seam; the drop wasted on a logo; no breath before the hero.
 
@@ -251,7 +254,7 @@ A C1 launch film driven by the track, not by VO. Pace comes from **rhythm contra
 - **Arc**: macro detail in darkness → light reveals form → the one engineered feature performs → pull back to the full silhouette → mark.
 - **Director moves**: light is the storyteller (a raking key travels across the form); camera moves on long, motivated lenses; one material close-up = hero moment; real-world scale (1 unit = 1 m).
 - **Stack**: `blender-core` → `blender-workflow-recipes` → `blender-lighting-lookdev` / `blender-pbr-materials` / `blender-rendering` → `blender-asset-qa` → 2D type composite (Remotion / HTML / `effectcraft-cli`).
-- **Traps**: endless 360° spin, HDRI-only flat lighting, floating product with no ground contact shadow.
+- **Traps**: endless 360° spin, HDRI-only flat lighting, floating product with no ground contact shadow, visible UV seams, rigid rod-like fluid/pour primitives, plastic/pearl condensation beads, cropped on-product brand marks (check 1:1 hero crops before full render — K7).
 
 ---
 

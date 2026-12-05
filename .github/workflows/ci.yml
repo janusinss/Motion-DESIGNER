@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate skills (frontmatter, unique names, doc counts, plugin manifests)
+      - name: Validate skills and cues.json schemas
         run: python3 scripts/validate_skills.py
 
       - uses: actions/setup-node@v4
@@ -49,14 +49,92 @@ jobs:
           .venv/bin/python .agents/skills/video-director/scripts/doctor.py --json | tee doctor.json
           python3 -c "import json; r = json.load(open('doctor.json')); e = r['engines']; assert r['ready'], r['missing_hard']; assert e['motionmaxxing'] and e['motion-critic'], e"
 
+      - name: Plan check across projects/*/PLAN.md
+        run: |
+          for p in projects/*/PLAN.md; do
+            echo "--- $p ---"
+            .venv/bin/python .agents/skills/video-director/scripts/plan_check.py "$p"
+          done
+
+      - name: Regression test - mgaudio/mix.py group breath isolation
+        run: |
+          .venv/bin/python - <<'PY'
+          import sys
+          import numpy as np
+          sys.path.insert(0, "resources/mg-styles-15/lib/audio")
+          from mgaudio.core import SR, Sound
+          from mgaudio.mix import Mix, infer_group
+
+          assert infer_group("pad") == "music"
+          assert infer_group("impact_drop") == "sfx"
+          assert infer_group("foley_clink") == "sfx"
+          assert infer_group("surf_bed") == "world"
+          assert infer_group("vo_main") == "vo"
+
+          t = np.arange(int(SR * 4.0)) / SR
+          tone = lambda hz, amp=0.25: Sound(amp * np.sin(2 * np.pi * hz * t))
+
+          m = Mix(duration=4.0, bpm=120)
+          m.track("pad").add(tone(220), 0.0)
+          m.track("surf_bed").add(tone(330), 0.0)
+          m.track("impact_sfx").add(tone(440), 0.0)
+          m.track("vo_main").add(tone(550), 0.0)
+          m.track("riser_music", group="music").add(tone(660), 0.0)
+          assert m["pad"].group == "music"
+          assert m["surf_bed"].group == "world"
+          assert m["impact_sfx"].group == "sfx"
+          assert m["vo_main"].group == "vo"
+          assert m["riser_music"].group == "music"
+
+          m.group("music").automate("gain", [(0.0, 0.0), (1.95, 0.0), (2.0, -60.0), (3.0, -60.0), (3.05, 0.0), (4.0, 0.0)])
+          m.render()
+
+          def rms_db(buf, a, b):
+              seg = buf[:, int(a * SR):int(b * SR)]
+              return float(20.0 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-12))
+
+          mus_drop = rms_db(m.stems["group.music"], 0.5, 1.5) - rms_db(m.stems["group.music"], 2.2, 2.8)
+          world_delta = abs(rms_db(m.stems["group.world"], 0.5, 1.5) - rms_db(m.stems["group.world"], 2.2, 2.8))
+          sfx_delta = abs(rms_db(m.stems["group.sfx"], 0.5, 1.5) - rms_db(m.stems["group.sfx"], 2.2, 2.8))
+          vo_delta = abs(rms_db(m.stems["group.vo"], 0.5, 1.5) - rms_db(m.stems["group.vo"], 2.2, 2.8))
+
+          assert mus_drop > 50.0, f"expected music breath drop > 50 dB, got {mus_drop:.2f}"
+          assert world_delta < 0.2, f"world stem ducked during music breath: {world_delta:.2f} dB"
+          assert sfx_delta < 0.2, f"sfx stem ducked during music breath: {sfx_delta:.2f} dB"
+          assert vo_delta < 0.2, f"vo stem ducked during music breath: {vo_delta:.2f} dB"
+          print(f"mgaudio group breath isolation OK: music -{mus_drop:.1f} dB, world/sfx/vo delta < 0.2 dB")
+          PY
+
       - name: Smoke test - render a 2 s fixture with motionmaxxing render.mjs
         run: node .agents/skills/motionmaxxing/scripts/render.mjs .github/ci/smoke.html smoke/smoke.mp4 --fps 30
 
-      - name: Smoke test - motion-critic critic_scan.py
+      - name: Smoke test - motion-critic critic_scan.py (sheet, energy, audio, baseline delta)
         run: |
           .venv/bin/python .agents/skills/motion-critic/scripts/critic_scan.py smoke/smoke.mp4 --out smoke/critic --expect 2
           test -s smoke/critic/critic.json
           test -s smoke/critic/sheet.jpg
+          test -s smoke/critic/energy.png
+          test -s smoke/critic/audio.png
+          .venv/bin/python .agents/skills/motion-critic/scripts/critic_scan.py smoke/smoke.mp4 --out smoke/critic_r2 --expect 2 --baseline-critic smoke/critic/critic.json
+          test -s smoke/critic_r2/critic.json
+          ffmpeg -y -v error -f lavfi -i "color=c=#1f3346:s=320x180:d=2:r=15" -f lavfi -i "sine=frequency=440:duration=2" -c:v libx264 -pix_fmt yuv420p -c:a aac smoke/av_navy.mp4
+          .venv/bin/python .agents/skills/motion-critic/scripts/critic_scan.py smoke/av_navy.mp4 --out smoke/critic_av --expect 2 || true
+          test -s smoke/critic_av/audio.png
+          test -s smoke/critic_av/critic.json
+          .venv/bin/python - <<'PY'
+          import json
+          c1 = json.load(open("smoke/critic/critic.json", encoding="utf-8"))
+          c2 = json.load(open("smoke/critic_r2/critic.json", encoding="utf-8"))
+          cav = json.load(open("smoke/critic_av/critic.json", encoding="utf-8"))
+          assert c1.get("video_sha256"), "missing video_sha256"
+          assert c1.get("artifacts", {}).get("audio"), "missing artifacts.audio"
+          assert c2.get("baseline_delta", {}).get("identical_render") is True, c2.get("baseline_delta")
+          assert cav.get("audio", {}).get("dynamic_range_db") is not None, cav.get("audio")
+          assert cav.get("audio", {}).get("spectral_balance"), cav.get("audio")
+          slop = next(ch for ch in cav["checks"] if ch["check"] == "blue_purple_slop")
+          assert slop["status"] == "PASS", f"flat navy falsely flagged as slop: {slop}"
+          print("critic_scan smoke + audio.png + baseline-critic + palette slop OK")
+          PY
 
       - name: Upload smoke evidence
         if: always()

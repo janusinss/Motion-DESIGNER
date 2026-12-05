@@ -9,6 +9,8 @@ Checks:
      video-prompt-enhancer/references/catalog.md equals the real count
      (catalog.md states "sibling" skills: the real count minus video-prompt-enhancer itself).
   4. The plugin manifests in .claude-plugin/ parse as JSON and point at .agents/skills/.
+  5. Every projects/*/cues.json validates against .agents/skills/video-director/references/cues.schema.json
+     and satisfies basic temporal bounds (0 <= t0 < t1 <= duration).
 
 Usage:  python scripts/validate_skills.py [--root DIR] [--json]
 Exit 0 when everything matches, 1 on any mismatch.
@@ -80,6 +82,103 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
     return out
 
 
+def _is_number(val: object) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def validate_against_schema(val: object, schema: dict, path: str = "$") -> list[str]:
+    """Stdlib JSON Schema validator covering the subset used by cues.schema.json."""
+    errs: list[str] = []
+    if "const" in schema:
+        c = schema["const"]
+        if type(val) is not type(c) or val != c:
+            errs.append(f"{path}: expected const {c!r}, got {val!r}")
+            return errs
+    if "enum" in schema and val not in schema["enum"]:
+        errs.append(f"{path}: value {val!r} not in {schema['enum']!r}")
+    t = schema.get("type")
+    if t:
+        ok_type = (
+            (t == "object" and isinstance(val, dict))
+            or (t == "array" and isinstance(val, list))
+            or (t == "string" and isinstance(val, str))
+            or (t == "number" and _is_number(val))
+            or (t == "integer" and isinstance(val, int) and not isinstance(val, bool))
+            or (t == "boolean" and isinstance(val, bool))
+            or (t == "null" and val is None)
+        )
+        if not ok_type:
+            errs.append(f"{path}: expected type '{t}', got {type(val).__name__}")
+            return errs
+    if _is_number(val):
+        if "exclusiveMinimum" in schema and not (val > schema["exclusiveMinimum"]):
+            errs.append(f"{path}: expected > {schema['exclusiveMinimum']}, got {val}")
+        if "minimum" in schema and not (val >= schema["minimum"]):
+            errs.append(f"{path}: expected >= {schema['minimum']}, got {val}")
+        if "exclusiveMaximum" in schema and not (val < schema["exclusiveMaximum"]):
+            errs.append(f"{path}: expected < {schema['exclusiveMaximum']}, got {val}")
+        if "maximum" in schema and not (val <= schema["maximum"]):
+            errs.append(f"{path}: expected <= {schema['maximum']}, got {val}")
+    if isinstance(val, dict):
+        for req in schema.get("required", ()):
+            if req not in val:
+                errs.append(f"{path}: missing required key '{req}'")
+        props = schema.get("properties", {})
+        addl = schema.get("additionalProperties", True)
+        for k, v in val.items():
+            if k in props:
+                errs.extend(validate_against_schema(v, props[k], f"{path}.{k}"))
+            elif addl is False:
+                errs.append(f"{path}: unexpected property '{k}'")
+            elif isinstance(addl, dict):
+                errs.extend(validate_against_schema(v, addl, f"{path}.{k}"))
+    if isinstance(val, list):
+        if "minItems" in schema and len(val) < schema["minItems"]:
+            errs.append(f"{path}: expected >= {schema['minItems']} items, got {len(val)}")
+        if "maxItems" in schema and len(val) > schema["maxItems"]:
+            errs.append(f"{path}: expected <= {schema['maxItems']} items, got {len(val)}")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for idx, item in enumerate(val):
+                errs.extend(validate_against_schema(item, item_schema, f"{path}[{idx}]"))
+    return errs
+
+
+def validate_cues_semantics(data: dict) -> list[str]:
+    """Check temporal consistency of a schema-valid cues.json object."""
+    errs: list[str] = []
+    dur = data.get("duration")
+    if not _is_number(dur):
+        return errs
+    eps = 1e-6
+
+    def check_span(t0: float, t1: float, label: str) -> None:
+        if t0 < -eps or t1 > dur + eps or t1 <= t0:
+            errs.append(f"{label}: invalid span [{t0}, {t1}] for duration {dur}")
+
+    hero = data.get("hero")
+    if isinstance(hero, dict) and _is_number(hero.get("t0")) and _is_number(hero.get("t1")):
+        check_span(hero["t0"], hero["t1"], "$.hero")
+        if "poster" in hero and _is_number(hero["poster"]):
+            if hero["poster"] < -eps or hero["poster"] > dur + eps:
+                errs.append(f"$.hero.poster: {hero['poster']} outside [0, {dur}]")
+    for idx, b in enumerate(data.get("beats", ())):
+        if isinstance(b, dict) and _is_number(b.get("t0")) and _is_number(b.get("t1")):
+            check_span(b["t0"], b["t1"], f"$.beats[{idx}]")
+    for field in ("breaths", "holds"):
+        for idx, span in enumerate(data.get(field, ())):
+            if isinstance(span, list) and len(span) == 2 and _is_number(span[0]) and _is_number(span[1]):
+                check_span(span[0], span[1], f"$.{field}[{idx}]")
+    for idx, cut in enumerate(data.get("cuts", ())):
+        if _is_number(cut) and (cut < -eps or cut > dur + eps):
+            errs.append(f"$.cuts[{idx}]: {cut} outside [0, {dur}]")
+    for idx, hit in enumerate(data.get("hits", ())):
+        if isinstance(hit, dict) and _is_number(hit.get("t")):
+            if hit["t"] < -eps or hit["t"] > dur + eps:
+                errs.append(f"$.hits[{idx}].t: {hit['t']} outside [0, {dur}]")
+    return errs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -149,14 +248,40 @@ def main() -> int:
             if not any(Path(root, s).resolve() == skills_dir.resolve() for s in paths):
                 errors.append(".claude-plugin/plugin.json: `skills` does not include ./.agents/skills/")
 
+    schema_path = root / ".agents/skills/video-director/references/cues.schema.json"
+    cues_checked: list[str] = []
+    if not schema_path.exists():
+        errors.append(".agents/skills/video-director/references/cues.schema.json: file not found")
+    else:
+        try:
+            cues_schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f".agents/skills/video-director/references/cues.schema.json: invalid JSON ({e})")
+            cues_schema = None
+        if cues_schema is not None:
+            for cf in sorted((root / "projects").glob("*/cues.json")) if (root / "projects").exists() else []:
+                rel = cf.relative_to(root).as_posix()
+                cues_checked.append(rel)
+                try:
+                    cdata = json.loads(cf.read_text(encoding="utf-8"))
+                except json.JSONDecodeError as e:
+                    errors.append(f"{rel}: invalid JSON ({e})")
+                    continue
+                serrs = validate_against_schema(cdata, cues_schema)
+                if not serrs and isinstance(cdata, dict):
+                    serrs.extend(validate_cues_semantics(cdata))
+                for se in serrs:
+                    errors.append(f"{rel}: {se}")
+
     report = {"skills": real, "names_unique": len(seen) == real, "counts": counts,
-              "errors": errors, "notes": notes, "ok": not errors}
+              "cues_checked": cues_checked, "errors": errors, "notes": notes, "ok": not errors}
     if a.json:
         print(json.dumps(report, indent=2))
     else:
         print(f"skills found: {real} (.agents/skills/*/SKILL.md)")
         for doc, ns in counts.items():
             print(f"  {doc}: {', '.join(map(str, ns)) or '-'}")
+        print(f"cues.json checked: {len(cues_checked)} ({', '.join(cues_checked) or 'none'})")
         for n in notes:
             print(f"  note: {n}")
         for e in errors:

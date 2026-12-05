@@ -45,7 +45,7 @@ Turn a raw, under-specified video idea into a **director's treatment plus an exe
    - **Audio/sync**: Openverse CC0 + `librosa` beat grid · `mgaudio` / `music.mjs` offline score · `whisperx` VO word timing · `cinetic` licensed track · ElevenLabs in `motionmaxxing` (needs a key).
    - **3D/VFX/compositing**: `blender-*` chain for lit hero renders · `three.quarks` + `@react-three/postprocessing` + `tweakpane` for real-time particles · `effectcraft-cli` + `ffmpeg` for native compositing and Lottie.
    - **Concept tools**: `cinetic/scripts/deck.py` to deal art directions; `motionmaxxing/scripts/precedent.py` for measured timing precedent.
-   - **QA**: skill-native gates plus the universal `ffprobe` and contact-sheet gate.
+   - **QA**: `video-director/scripts/plan_check.py` (pre-build plan gate), skill-native gates, `motion_principles.mjs` + `text_overlap.mjs` (plus optional `window.__motionActors(t)` telemetry on Canvas/WebGL builds and 1:1 3D hero crop checks — K7/K8/K9), `critic_scan.py` (`sheet.jpg`, `energy.png`, `audio.png`, `--baseline-critic`), and `ffprobe`.
 
 ### Step 4: Emit the Directed Prompt-Plan
 1. Read `references/plan-template.md` (and `references/example-plan.md` for the expected depth).
@@ -65,5 +65,6 @@ Turn a raw, under-specified video idea into a **director's treatment plus an exe
    - ≤ 25 % of beats are importance 3; the hero moment sits at 60-75 % of runtime; frame 0 is already in motion; the ending arrives by cause.
    - Zero banned props, copy tells, or visual tells from Part B.
    - The concept passes the locked engine's own ban list (Move 4b), with the result written in Section 0.
+   - `Hero moment` timing, `Sound arc` (events + timestamps), and a breath/drop anchor are explicit so `plan_check.py` passes with zero FAILs; 3D/WebGL plans include K7 1:1 hero crop checks and `window.__motionActors(t)` telemetry (K9).
    - All paths, scripts, and flags match `references/catalog.md` / `references/creative-direction.md`.
    - Manim plans use `Text`/`MarkupText` unless LaTeX + `dvisvgm` is confirmed; Remotion plans include `remotion-interactivity` and per-project `npx` scaffolding.

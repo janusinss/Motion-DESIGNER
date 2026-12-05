@@ -3,6 +3,7 @@ Mix (groups 'music' & 'sfx', lazily-created send buses, region effects, render/m
 from __future__ import annotations
 
 from collections import OrderedDict
+import re
 
 import numpy as np
 
@@ -95,9 +96,53 @@ def fit_bpm(hits, lo=80.0, hi=160.0, div=2, step=0.05, anchor=None):
 
 
 # ============================================================================ TRACK
+# Default group inference for Track() when `group` is omitted (LOCAL FIX, Motion-DESIGNER; not upstream).
+# Prevents non-music stems (SFX, world/ambience, VO) from silently joining 'music' and being ducked/muted
+# during music breath automation. Explicit group='music' (or any group name) always overrides inference.
+_VO_TOKENS = frozenset({
+    'vo', 'voice', 'voiceover', 'narrator', 'narration', 'speech', 'dialogue', 'dialog', 'spoken', 'announcer',
+})
+_WORLD_TOKENS = frozenset({
+    'world', 'ambience', 'ambient', 'atmos', 'atmosphere', 'env', 'environment', 'bed', 'roomtone',
+    'surf', 'ocean', 'waves', 'rain', 'wind', 'weather', 'forest', 'nature', 'street', 'city',
+    'crowd', 'field', 'heat', 'cicada', 'birds',
+})
+_SFX_TOKENS = frozenset({
+    'sfx', 'fx', 'soundfx', 'hit', 'hits', 'foley', 'riser', 'risers', 'downlifter', 'uplifter',
+    'whoosh', 'whooshes', 'swoosh', 'swish', 'impact', 'impacts', 'click', 'clicks', 'clink', 'clinks',
+    'pop', 'pops', 'ding', 'dings', 'stamp', 'stamps', 'pour', 'ice', 'wood', 'drip', 'drips',
+    'pen', 'typing', 'keystroke', 'keystrokes', 'ui', 'transition', 'transitions', 'stinger', 'stingers',
+    'subdrop', 'thud', 'slam', 'scrape', 'footstep', 'footsteps', 'sweep', 'sweeps',
+})
+
+
+def infer_group(name: str) -> str:
+    """Infer default mixer group ('vo' | 'world' | 'sfx' | 'music') from a track name.
+
+    Explicit `group=...` on Track() / Mix.track() always takes precedence."""
+    low = str(name or '').strip().lower()
+    if not low:
+        return 'music'
+    if 'room_tone' in low or 'room-tone' in low:
+        return 'world'
+    if 'voice_over' in low or 'voice-over' in low:
+        return 'vo'
+    if 'sub_drop' in low or 'sub-drop' in low:
+        return 'sfx'
+    raw_tokens = [t for t in re.split(r'[^a-z0-9]+', low) if t]
+    tokens = set(raw_tokens) | {re.sub(r'\d+$', '', t) for t in raw_tokens if re.sub(r'\d+$', '', t)}
+    if tokens & _VO_TOKENS:
+        return 'vo'
+    if tokens & _WORLD_TOKENS:
+        return 'world'
+    if tokens & _SFX_TOKENS:
+        return 'sfx'
+    return 'music'
+
+
 class Track:
     def __init__(self, mix, name, gain=0.0, level=None, pan=0.0, width=1.0, sends=None, fx=None,
-                 group='music', mute=False, hp=None, lp=None, is_bus=False):
+                 group=None, mute=False, hp=None, lp=None, is_bus=False):
         self.mix = mix
         self.name = name
         self.gain = float(gain)
@@ -106,7 +151,7 @@ class Track:
         self.width = width
         self.sends = dict(sends or {})
         self.fx = list(fx or [])
-        self.group = group
+        self.group = group if (is_bus or group is not None) else infer_group(name)
         self.mute = mute
         self.hp = hp
         self.lp = lp
@@ -286,14 +331,14 @@ class Track:
 
 
 def _lufs(buf):
-    import pyloudnorm as pyln
     x = to_stereo(buf)
     if x.shape[1] < ns(0.45):
         x = np.pad(x, ((0, 0), (0, ns(0.45) - x.shape[1])))
     try:
+        import pyloudnorm as pyln
         L = pyln.Meter(SR).integrated_loudness(x.T)
     except Exception:
-        L = -120.0
+        L = float('nan')
     if not np.isfinite(L):
         r = np.sqrt(np.mean(x ** 2) + 1e-20)
         L = 20 * np.log10(r + 1e-12) - 0.7 if r > 1e-7 else -120.0
@@ -426,15 +471,20 @@ class Mix:
 
     # -- tracks
     def track(self, name, **kw):
-        """Get or create a track. kwargs (on creation or update): gain level pan width sends fx group hp lp."""
+        """Get or create a track. kwargs (on creation or update): gain level pan width sends fx group hp lp.
+        When `group` is omitted on creation, non-music stems (sfx/hit/foley/riser/whoosh/impact,
+        world/ambience/bed/surf, vo/voice) are auto-routed via `infer_group(name)` so they are not ducked by
+        music breath automation; pass `group='music'` explicitly to override."""
         if name in self.tracks:
             t = self.tracks[name]
             for k, v in kw.items():
                 setattr(t, k, v)
+            if t.group and t.group not in self.groups:
+                self.groups[t.group] = Track(self, t.group, group=None, is_bus=True)
             return t
         t = Track(self, name, **kw)
         self.tracks[name] = t
-        if t.group not in self.groups:
+        if t.group and t.group not in self.groups:
             self.groups[t.group] = Track(self, t.group, group=None, is_bus=True)
         return t
 
@@ -447,6 +497,8 @@ class Mix:
         return name in self.tracks
 
     def group(self, name='music'):
+        if name not in self.groups:
+            self.groups[name] = Track(self, name, group=None, is_bus=True)
         return self.groups[name]
 
     def bus(self, name, fx, group='music', gain=0.0):

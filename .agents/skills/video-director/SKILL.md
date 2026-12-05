@@ -48,7 +48,7 @@ Map the brief to one playbook in `.agents/skills/video-prompt-enhancer/reference
    ```powershell
    .venv\Scripts\python.exe .agents/skills/video-director/scripts/plan_check.py projects/<slug>/PLAN.md --like projects/<slug>/refs/<name>/like.json
    ```
-   It fails a plan calmer than the brief's words, a hero outside 55-80 %, a beat table that leaves time uncovered or repeats one length more than 4 times, and a C1b plan with no designed breath. UNVERIFIED means the plan does not say it: write it in.
+   It fails a plan calmer than the brief's words, a missing `Hero moment` timing spec or a hero outside 55-80 %, a missing `Sound arc`, a beat table that leaves time uncovered or repeats one length more than 4 times, a C1b plan missing a designed breath or drop/hit, or a non-C1b plan with neither breath nor drop/hit, and warns if `engine-ban check: PASS` is omitted. UNVERIFIED means the plan does not say it: write it in.
 
 ## 3. Lock ONE engine (Move 4b)
 | Video type | Default engine | Switch when |
@@ -86,10 +86,10 @@ A directional storyboard catches staging, hierarchy and idea problems while they
 1. **Blocking pass.** In the engine's own source, put every beat's key pose at its time with plain moves: one ease, no overshoot, no secondary motion, no grain or particles. Final copy at final size; placeholder art is fine. Sound: the planned track, or a click on the beat grid. This pass is the skeleton every later step polishes; it is not thrown away.
 2. **Board** (≈35 s for an HTML film):
    ```powershell
-   node .agents/skills/video-director/scripts/storyboard.mjs projects/<slug>/film/index.html --plan projects/<slug>/PLAN.md [--notes projects/<slug>/board/notes.json]
+   node .agents/skills/video-director/scripts/storyboard.mjs projects/<slug>/film/index.html --plan projects/<slug>/PLAN.md [--notes projects/<slug>/board/notes.json] [--vector-dt 0.15]
    ```
    One panel per beat-table row at its key pose (70 % into the beat, or `pose` per beat in the notes), with yellow arrows for every move measured from the page: path from start through pose to end with IN/OUT, zoom ticks, rotation, camera PUSH/PULL/PAN, cut count. Under each panel: the beat's buys, copy, motion and sound from `PLAN.md`. Out: `board/board.jpg` (the sheet), `board/board.json`, `board/board.html`, `board/panels/`, and `board/animatic.mp4` (panels held for their beats, cut on the beat, with `film/audio/mix.wav` when it exists).
-   - Motion drawn on a canvas (WebGL, three.js) is invisible to the measurement. Draw the intended arrows in `board/notes.json`: `{"beats":{"3":{"pose":6.1,"note":"fog radiates from the cap","arrows":[{"from":[540,900],"to":[540,300],"label":"rise"}]}}}`, coordinates in film pixels.
+   - **Canvas / WebGL scenes**: when `--notes` is absent, `storyboard.mjs` automatically reads `window.__motionActors(t)` (when exposed) or computes dominant optical-flow motion vectors (`t` → `t + 0.15 s`, override with `--vector-dt`) and camera tags via `visual_motion.py`, drawn as cyan arrows (disable with `--no-auto-arrows`). Add `board/notes.json` only when you want to override poses or annotate planned intent: `{"beats":{"3":{"pose":6.1,"note":"fog radiates from the cap","arrows":[{"from":[540,900],"to":[540,300],"label":"rise"}]}}}`, coordinates in film pixels.
    - Engines without a seek-safe HTML page (cinetic Remotion, anidoodle, Manim, Blender): render one still per beat at its pose time with the engine's still command into `board/panels/`, tile them (`ffmpeg -i p%02d.jpg -vf tile=3x<rows> board.jpg`), and write each beat's move under its panel as one line: subject, direction, IN/OUT.
 3. **Board review** in a fresh subagent that did not build the film, against `references/board-review.md`, in **two messages**. The first gives the board paths, lens and format, and asks only for the retelling: what the film says, its peak panel, its poster panel. Once that is back, `SendMessage` the same subagent the one true thing and the planned hero beat, and ask for the B1-B10 checklist. The one true thing never goes in the first message; a retelling that has already seen it proves nothing. Fix every FAIL in the blocking pass, then re-run the board.
 4. **Sign-off.** Show the user `board.jpg` and `animatic.mp4` with the review verdict and get a yes before motion polish. The board is where staging, hierarchy and the order of beats change; the hero clip in step 5 is where the feel of the move changes. motionmaxxing's `film/STORYBOARD.md` stays the written source; the board is its picture.
@@ -98,6 +98,12 @@ A directional storyboard catches staging, hierarchy and idea problems while they
 Polish the hero moment (60-75 % of runtime) and its hardest seam **before any other beat**, on top of the signed-off blocking pass. Render 3-5 stills around it and look at them, then render the hero **as a 2-3 s clip with its sound** (stills cannot show whether a move reads at speed). Show the user the clip and the poster still and get a yes before building the rest; this is the riskiest decision in the film and the cheapest place to change it. If it does not read at speed, change the idea or the staging now. The rest of the film is built around a hero that already works.
 
 Hero craft (from earlier juries, `LESSONS.md`): the hero is ONE continuous move a viewer can follow, landing on a held frame of at least 0.5 s; the poster frame keeps every element inside an 80 px margin; each act gets its own light event; the end mark is built from the film's own material, not set as a stock wordmark.
+
+**3D Material / UV / Fluid Craft Gate (mandatory on WebGL, `hero3d`, and Blender builds)**: before building the rest of the film, render and inspect **1:1 full-resolution hero crops** covering the primary material seam, the fluid/particle peak, and the on-product brand mark. Reject and fix immediately if any of these appear:
+- visible UV seams or stretched cap/wrap textures;
+- rigid, rod-like fluid or pour primitives (replace with layered droplets, tapered ribbons, vapour, or a real fluid/particle sim);
+- plastic or pearl-like condensation beads or flat single-specular shading;
+- cropped or edge-clipped brand marks/logos on the hero object.
 
 Cinetic films: run `node ENGINE/scripts/film-diff.mjs` so the devices differ from the last three films.
 
@@ -108,20 +114,30 @@ HTML films (motionmaxxing, mg-styles harness: any page with `window.__seek` or `
 ```powershell
 node .agents/skills/video-director/scripts/text_overlap.mjs projects/<slug>/film/index.html --json projects/<slug>/critic/overlap.json
 ```
-FAIL = the frame's headline is covered by other text for ≥ 0.2 s. That is what earlier juries marked as craft flaws (copy crossed by flood words, two crash-in words on top of each other), which no video metric catches. Fix it: move, scale back or blur the other text, or clear a zone around the copy. A deliberate overlap is allowed only with a one-line reason in `NOTE.md`. WARN lines list piles of equal-weight words; check them against craft rule K4.
+FAIL = the frame's headline is covered by other text for ≥ 0.2 s. That is what earlier juries marked as craft flaws (copy crossed by flood words, two crash-in words on top of each other), which no video metric catches. When `window.__motionActors(t)` is present, it also flags foreground 3D/Canvas actor boxes crossing headline DOM text (WARN unless `--no-actors`). Fix it: move, scale back or blur the other text/prop, or clear a zone around the copy. A deliberate overlap is allowed only with a one-line reason in `NOTE.md`. WARN lines list piles of equal-weight words; check them against craft rule K4.
 
 Then the motion-principles check, the Motion Craft dimension measured before the jury sees it (3-15 s):
 ```powershell
-node .agents/skills/video-director/scripts/motion_principles.mjs projects/<slug>/film/index.html --cues projects/<slug>/cues.json --json projects/<slug>/critic/principles.json
+node .agents/skills/video-director/scripts/motion_principles.mjs projects/<slug>/film/index.html [--video projects/<slug>/film/final.mp4] --cues projects/<slug>/cues.json --json projects/<slug>/critic/principles.json [--margin-px 80] [--visual-fps 12]
 ```
-It tracks every element that moves and reports, from the film's own frames:
+It also accepts a rendered `.mp4` directly (`motion_principles.mjs film/final.mp4 --cues cues.json`). It tracks every moving actor (DOM elements, `window.__motionActors(t)`, or automatic `visual_motion.py` optical-flow + silhouette fallback whenever `--video`/`.mp4` is passed or `<canvas>` covers >40 % without `__motionActors`) and checks:
 - **follow-through**: big moves that overshoot and settle, ease to rest, or hit a dead stop. FAIL when more than half are dead stops.
 - **anticipation**: wind-ups before big moves.
 - **stagger**: 3+ actors starting on one frame in one direction.
 - **focus**: seconds with 3+ prominent actors moving at once.
 - **hero size**: the largest actor at the poster time. FAIL below 12 % of frame width.
+- **edge_clip & text_collision**: FAIL when a salient foreground prop/actor unexpectedly clips a frame margin (`--margin-px`, default 80 px) or collides with headline text/silhouette (stops `draft8`-class tossed-prop edge clips before full render).
 
-Earlier juries' "a flash, then a still" and "a dense wash" show up here as dead stops with 0 % anticipation and as focus overload. Fix every FAIL; give the hero and each hit a wind-up and a settle; offset grouped starts by 2-4 frames. Motion drawn on a canvas (WebGL, three.js) is invisible to it: it reports UNVERIFIED, and that motion is judged on the render.
+**Canvas / WebGL Telemetry Hook (recommended on every Three.js / Canvas film)**: expose a 3-line pure function returning actor boxes in viewport px (top-left origin) so `motion_principles.mjs`, `text_overlap.mjs`, and `storyboard.mjs` have sub-pixel precision instead of optical-flow approximations:
+```js
+// Required: id, x, y, w, h (viewport px; off-screen coords allowed).
+// Optional: opacity (default 1), scale, rotation (rad), role ('hero'|'prop'|'text'|'camera'|'background'), allowEdgeClip (default false — set true only for intentional off-screen exits/entrances).
+window.__motionActors = (t) => [
+  { id: 'hero', x: 320, y: 610, w: 190, h: 640, opacity: 1, role: 'hero', allowEdgeClip: false },
+];
+```
+
+Earlier juries' "a flash, then a still" and "a dense wash" show up here as dead stops with 0 % anticipation and as focus overload. Fix every FAIL; give the hero and each hit a wind-up and a settle; offset grouped starts by 2-4 frames; keep moved props inside the frame margin unless `allowEdgeClip: true` is intentional.
 
 ## 7. Independent jury (max 3 rounds)
 The maker does not judge its own film. First write the film's cue sheet (one clock for picture, sound and QA; schema `references/cues.schema.json`) from the engine's own timing plus `PLAN.md`:
@@ -131,16 +147,23 @@ The maker does not judge its own film. First write the film's cue sheet (one clo
 ```
 In Claude Code, run `motion-critic` in a **fresh subagent** that did not build the film. Give it only the paths, the planned numbers and the target lens:
 ```powershell
-.venv\Scripts\python.exe .agents/skills/motion-critic/scripts/critic_scan.py projects/<slug>/film/final.mp4 --out projects/<slug>/critic/r1 --expect <s> --cues projects/<slug>/cues.json [--reference projects/<slug>/refs/<name>/critic.json]
+.venv\Scripts\python.exe .agents/skills/motion-critic/scripts/critic_scan.py projects/<slug>/film/final.mp4 --out projects/<slug>/critic/r1 --expect <s> --cues projects/<slug>/cues.json [--reference projects/<slug>/refs/<name>/critic.json] [--baseline-critic projects/<slug>/critic/r<N-1>/critic.json]
 ```
-(scan a reference clip once with the same script to get its `critic.json`).
-The jury is **design-blind**: it gets the render, the event log, the planned duration and hero time, and the lens, never `PLAN.md`, `BRIEF.md` or the source, so it judges what is on screen and not what was meant. When `REFERENCES.md` measured a clip, also pass its `like.json` path so the jury can quote the grammar gap.
+(scan a reference clip once with the same script to get its `critic.json`). `critic_scan.py` always emits `sheet.jpg`, `energy.png`, **`audio.png`** (RMS loudness envelope, spectral brightness, audio onsets, visual cuts, and `cues.json` breath/drop/tail windows), and `critic.json` (with `video_sha256`, audio-arc metrics `dynamic_range_db`/`breath_drop_db`/`hero_impact_db`/`tail_decay_db`/`spectral_balance`/`cut_onset_median_ms`, palette-aware `blue_purple_slop`, and `baseline_delta` when `--baseline-critic` is passed).
+The jury is **design-blind**: it gets the render, `sheet.jpg`, `energy.png`, `audio.png`, `critic.json`, the event log, the planned duration and hero time, and the lens, never `PLAN.md`, `BRIEF.md` or the source, so it judges what is on screen and not what was meant. When `REFERENCES.md` measured a clip, also pass its `like.json` path so the jury can quote the grammar gap.
 
-Rounds follow the **three passes** in `motion-critic/references/jury-rubric.md` (Round Protocol 5): r1 fixes **weight**, r2 **overlap**, r3 **staging**. The jury scores every dimension each round, but its fix list covers only that round's pass, plus any Critical item or FAIL. Tell the jury which pass the round is. Apply that round's fixes (Critical items first, plus at least one fix that raises the idea) and re-render. **Order for rounds 2 and 3: blind A/B first, jury second.** Compare the new draft with the previous one blind, before any jury sees it, so a revision cannot regress unseen and no jury scores a draft that is about to be rolled back:
+Rounds follow the **three passes** in `motion-critic/references/jury-rubric.md` (Round Protocol 6): r1 fixes **weight**, r2 **overlap**, r3 **staging**. The jury scores every dimension each round, but its fix list covers only that round's pass, plus any Critical item or FAIL. Tell the jury which pass the round is.
+
+**Mandatory Pre-Render Weight/Staging Refute Gate (before ANY r1/r2/r3 full render)**: weight and staging passes historically regressed blind A/B when a moved prop clipped a frame edge or crossed the hero silhouette (`b2-6c04c8f` `draft8`, `b2-2307953`, `b1-3ff20ef`). Before rendering a full draft MP4 on any revision pass:
+1. Render a **5-frame fast motion contact strip** across every edited beat (e.g. `node .agents/skills/motionmaxxing/scripts/render.mjs projects/<slug>/film/index.html --still t0,t1,t2,t3,t4 projects/<slug>/film/refute`, tiled and inspected by eye).
+2. Run `motion_principles.mjs` (checking `edge_clip`, `text_collision`, `follow_through`) and `text_overlap.mjs` on the edited source.
+3. **Abort and refine immediately** if any moved prop clips a frame margin (`edge_clip` FAIL), crosses headline copy (`text_overlap` FAIL/WARN), or muddies the hero silhouette — never waste a full render, blind A/B, or jury round on a broken trajectory.
+
+Apply that round's fixes (Critical items first, plus at least one fix that raises the idea), clear the Refute Gate, and re-render. **Order for rounds 2 and 3: blind A/B first, anchor-locked jury second.** Compare the new draft with the previous one blind, before any jury sees it, so a revision cannot regress unseen and no jury scores a draft that is about to be rolled back:
 ```powershell
 .venv\Scripts\python.exe .agents/skills/motionmaxxing/scripts/blind_review.py projects/<slug>/critic/ab --round "r1 vs r2" <prev.mp4> <new.mp4>
 ```
-(the user, or a fresh subagent that only opens `index.html`, picks; the key stays hidden until then). Ship when every dimension is ≥ 8, Idea + Motion Craft are ≥ 9, and no check FAILs. If the blind A/B prefers the earlier round, roll that round's changes back and say so, then build the next pass on the earlier draft; only a draft that won its A/B is judged into `critic/r<N>`. Keep every losing draft in `critic/ab/` (never overwrite it). Stop after round 3, or when a round neither raises the total nor wins its blind A/B, and report the scores honestly. Ship the version that won the last A/B.
+(the user, or a fresh subagent that only opens `index.html`, picks; the key stays hidden until then). On `r2`/`r3`, pass `--baseline-critic projects/<slug>/critic/r<N-1>/critic.json` to `critic_scan.py` and enforce **Anchor-Locked Revision Scoring** (`motion-critic/references/jury-rubric.md`): the jury starts from `r<N-1>`'s dimension scores, inspects `audio.png` + `energy.png` + `sheet.jpg` + `--baseline-critic` deltas, and only changes a dimension when a concrete visual/audio diff justifies the delta (`[IDENTICAL RENDER]` carries scores forward unchanged — eliminating `+1.0` drift). Ship when every dimension is ≥ 8, Idea + Motion Craft are ≥ 9, and no check FAILs. If the blind A/B prefers the earlier round, roll that round's changes back and say so, then build the next pass on the earlier draft; only a draft that won its A/B is judged into `critic/r<N>`. Keep every losing draft in `critic/ab/` (never overwrite it). Stop after round 3, or when a round neither raises the total nor wins its blind A/B, and report the scores honestly. Ship the version that won the last A/B.
 
 ## 8. Deliver
 - `final.mp4` at spec (verify with `ffprobe -v error -show_format -show_streams`), the editable source, and `NOTE.md` in the engine's format: the one idea, beats and what each buys, what is real vs illustrative, gate numbers quoted from scripts, the jury scores per round, and what you would still improve.
